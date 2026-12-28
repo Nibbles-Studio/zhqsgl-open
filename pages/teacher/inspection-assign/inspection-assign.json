@@ -1,0 +1,21 @@
+{
+  "navigationBarTitleText": "查寝任务分配",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "disableScroll": false,
+  "disableSwipeBack": false,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "t-navbar": "tdesign-miniprogram/navbar/navbar",
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "t-empty": "tdesign-miniprogram/empty/empty",
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-button": "tdesign-miniprogram/button/button",
+    "t-tag": "tdesign-miniprogram/tag/tag",
+    "t-progress": "tdesign-miniprogram/progress/progress",
+    "t-popup": "tdesign-miniprogram/popup/popup",
+    "t-tabs": "tdesign-miniprogram/tabs/tabs",
+    "t-tab-panel": "tdesign-miniprogram/tab-panel/tab-panel",
+    "t-swipe-cell": "tdesign-miniprogram/swipe-cell/swipe-cell"
+  }
+}

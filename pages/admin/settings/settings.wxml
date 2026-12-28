@@ -1,0 +1,266 @@
+<view class="setup-page">
+  <view class="step-head">
+    <view class="step-progress">第 {{currentStep + 1}} / {{steps.length}} 步</view>
+    <view class="step-title">{{steps[currentStep].title}}</view>
+    <view class="step-mode">{{mode === 'edit' ? '正在编辑已有配置' : '初始配置'}}</view>
+  </view>
+
+  <view class="steps-wrap">
+    <t-steps current="{{currentStep}}" readonly>
+      <t-step-item title="学校" />
+      <t-step-item title="楼栋" />
+      <t-step-item title="查寝" />
+      <t-step-item title="确认" />
+    </t-steps>
+  </view>
+
+  <view class="step-dots">
+    <view
+      wx:for="{{steps}}"
+      wx:key="key"
+      class="step-dot {{index === currentStep ? 'current' : ''}} {{index < currentStep ? 'done' : ''}}"
+      data-index="{{index}}"
+      bind:tap="onStepTap"
+    >{{item.short}}</view>
+  </view>
+
+  <view wx:if="{{loading && !loaded}}" class="state-card">
+    <t-loading theme="circular" size="40rpx" text="正在读取学校配置" />
+    <view class="state-message">读取成功前不会保存，也不会覆盖已有配置。</view>
+  </view>
+
+  <view wx:elif="{{loadError && !loaded}}" class="state-card state-{{loadError.kind}}">
+    <view class="state-title">{{loadError.title}}</view>
+    <view class="state-message">{{loadError.message}}</view>
+    <t-button
+      wx:if="{{loadError.retry}}"
+      theme="primary"
+      size="medium"
+      block
+      bind:tap="reloadFromServer"
+      disabled="{{loading || saving}}"
+    >重新加载</t-button>
+  </view>
+
+  <block wx:if="{{loaded && draft}}">
+    <view wx:if="{{loading}}" class="inline-status">正在重新加载学校配置</view>
+
+    <view wx:if="{{statusBanner}}" class="status-banner status-{{statusBanner.kind}}">
+      <view class="state-title">{{statusBanner.title}}</view>
+      <view class="state-message">{{statusBanner.message}}</view>
+      <t-button
+        wx:if="{{statusBanner.retry}}"
+        theme="primary"
+        size="small"
+        bind:tap="reloadFromServer"
+        disabled="{{loading || saving}}"
+      >重新加载</t-button>
+    </view>
+
+    <view wx:if="{{saved}}" class="success-card">
+      <t-icon name="check-circle" size="40rpx" color="#008858" />
+      <view class="state-title">配置已保存</view>
+      <view class="state-message">{{successMessage}}</view>
+      <t-button theme="primary" size="medium" block bind:tap="openUserImport">下载模板并导入学生</t-button>
+      <t-button theme="default" size="medium" block bind:tap="continueEditing">继续编辑</t-button>
+    </view>
+
+    <view wx:if="{{stepError}}" class="step-error">{{stepError}}</view>
+
+    <view wx:if="{{currentStep === 0}}" class="panel">
+      <view class="panel-title">学校</view>
+      <view class="field-label">学校名称</view>
+      <t-input
+        value="{{draft.schoolName}}"
+        placeholder="请输入学校名称，1到60个字"
+        maxlength="60"
+        bind:change="onSchoolNameChange"
+      />
+      <view class="panel-title list-title">学院</view>
+      <view class="hint">至少 1 个，最多 100 个，每个 1 到 40 个字。</view>
+      <view
+        wx:for="{{draft.colleges}}"
+        wx:key="index"
+        wx:for-index="index"
+        class="edit-row"
+      >
+        <t-input
+          value="{{item}}"
+          placeholder="学院名称"
+          maxlength="40"
+          data-index="{{index}}"
+          bind:change="onCollegeChange"
+        />
+        <t-button theme="danger" size="small" variant="outline" data-index="{{index}}" bind:tap="removeCollege">删除</t-button>
+      </view>
+      <t-button theme="primary" size="medium" variant="outline" block bind:tap="addCollege">添加学院</t-button>
+    </view>
+
+    <view wx:if="{{currentStep === 1}}" class="panel">
+      <view class="panel-title">校区和楼栋</view>
+      <view class="hint">校区可留空。楼名保留前导零，例如 01。按校区和楼名区分，不能重复。</view>
+      <view
+        wx:for="{{draft.buildings}}"
+        wx:key="index"
+        wx:for-index="index"
+        class="edit-card"
+      >
+        <view class="field-label">校区</view>
+        <t-input
+          value="{{item.campus}}"
+          placeholder="可留空，不超过40个字"
+          maxlength="40"
+          data-index="{{index}}"
+          data-field="campus"
+          bind:change="onBuildingChange"
+        />
+        <view class="field-label">楼栋名称</view>
+        <t-input
+          value="{{item.name}}"
+          placeholder="例如 01"
+          maxlength="40"
+          data-index="{{index}}"
+          data-field="name"
+          bind:change="onBuildingChange"
+        />
+        <t-button theme="danger" size="small" variant="outline" data-index="{{index}}" bind:tap="removeBuilding">删除这栋楼</t-button>
+      </view>
+      <t-button theme="primary" size="medium" variant="outline" block bind:tap="addBuilding">添加楼栋</t-button>
+    </view>
+
+    <view wx:if="{{currentStep === 2}}" class="panel">
+      <view class="panel-title">查寝问题</view>
+      <view class="switch-row">
+        <view>
+          <view class="field-label">可选扣分</view>
+          <view class="hint">默认不计分。关闭时仍保留各项扣分数值，查寝不按分计算。</view>
+        </view>
+        <t-switch value="{{draft.inspection.scoringEnabled}}" bind:change="onScoringChange" />
+      </view>
+      <view class="hint">{{draft.inspection.scoringEnabled ? '已启用扣分，每项为 0 到 100 的整数。' : '当前不计分。'}}</view>
+      <view
+        wx:for="{{draft.inspection.issueTypes}}"
+        wx:for-index="issueIndex"
+        wx:key="issueIndex"
+        class="edit-card"
+      >
+        <view class="field-label">编号</view>
+        <t-input
+          value="{{item.id}}"
+          placeholder="小写字母开头，例如 hygiene_poor"
+          maxlength="40"
+          data-index="{{issueIndex}}"
+          data-field="id"
+          bind:change="onIssueChange"
+        />
+        <view class="field-label">名称</view>
+        <t-input
+          value="{{item.name}}"
+          placeholder="问题名称，1到40个字"
+          maxlength="40"
+          data-index="{{issueIndex}}"
+          data-field="name"
+          bind:change="onIssueChange"
+        />
+        <view class="field-label">分类</view>
+        <t-radio-group
+          value="{{item.category}}"
+          data-index="{{issueIndex}}"
+          data-field="category"
+          bind:change="onIssueChange"
+        >
+          <t-radio wx:for="{{categories}}" wx:for-item="cat" wx:key="value" value="{{cat.value}}" label="{{cat.label}}" />
+        </t-radio-group>
+        <view class="field-label">等级</view>
+        <t-radio-group
+          value="{{item.severity}}"
+          data-index="{{issueIndex}}"
+          data-field="severity"
+          bind:change="onIssueChange"
+        >
+          <t-radio wx:for="{{severities}}" wx:for-item="level" wx:key="value" value="{{level.value}}" label="{{level.label}}" />
+        </t-radio-group>
+        <block wx:if="{{draft.inspection.scoringEnabled}}">
+          <view class="field-label">扣分</view>
+          <t-input
+            value="{{item.deduction}}"
+            type="number"
+            placeholder="0到100的整数"
+            data-index="{{issueIndex}}"
+            data-field="deduction"
+            bind:change="onIssueChange"
+          />
+        </block>
+        <t-button theme="danger" size="small" variant="outline" data-index="{{issueIndex}}" bind:tap="removeIssue">删除此问题</t-button>
+      </view>
+      <t-button theme="primary" size="medium" variant="outline" block bind:tap="addIssue">添加问题标签</t-button>
+    </view>
+
+    <view wx:if="{{currentStep === 3}}" class="panel">
+      <view class="panel-title">订阅模板</view>
+      <view class="hint">两项都可留空，留空即关闭对应通知。</view>
+      <view class="field-label">任务通知模板 ID</view>
+      <t-input
+        value="{{draft.notifications.taskTemplateId}}"
+        placeholder="留空表示关闭"
+        maxlength="128"
+        data-field="taskTemplateId"
+        bind:change="onTemplateChange"
+      />
+      <view class="field-label">问题通知模板 ID</view>
+      <t-input
+        value="{{draft.notifications.problemTemplateId}}"
+        placeholder="留空表示关闭"
+        maxlength="128"
+        data-field="problemTemplateId"
+        bind:change="onTemplateChange"
+      />
+
+      <view class="panel-title list-title">确认预览</view>
+      <view wx:if="{{preview}}" class="preview">
+        <view class="preview-line"><text class="preview-key">学校</text><text class="preview-value">{{preview.schoolName}}</text></view>
+        <view class="preview-line"><text class="preview-key">学院</text><text class="preview-value">{{preview.colleges.length}} 个</text></view>
+        <view wx:for="{{preview.colleges}}" wx:key="*this" class="preview-sub">{{item}}</view>
+        <view class="preview-line"><text class="preview-key">楼栋</text><text class="preview-value">{{preview.buildings.length}} 栋</text></view>
+        <view wx:for="{{preview.buildings}}" wx:key="index" class="preview-sub keep-zero">
+          <text wx:if="{{item.campus}}">{{item.campus}} · </text><text>{{item.name}}</text>
+        </view>
+        <view class="preview-line"><text class="preview-key">扣分</text><text class="preview-value">{{preview.scoringText}}</text></view>
+        <view wx:for="{{preview.issues}}" wx:key="id" class="preview-sub">
+          {{item.name}}（{{item.id}}，{{item.categoryLabel}}，{{item.severityLabel}}<text wx:if="{{preview.scoringEnabled}}">，扣 {{item.deduction}} 分</text>）
+        </view>
+        <view class="preview-line"><text class="preview-key">任务模板</text><text class="preview-value">{{preview.taskTemplateText}}</text></view>
+        <view class="preview-line"><text class="preview-key">问题模板</text><text class="preview-value">{{preview.problemTemplateText}}</text></view>
+      </view>
+      <view class="hint">请核对以上内容，确认后再保存。</view>
+    </view>
+  </block>
+
+  <view class="setup-footer" wx:if="{{loaded && draft}}">
+    <t-button
+      wx:if="{{currentStep > 0}}"
+      class="footer-btn"
+      theme="default"
+      size="large"
+      bind:tap="prevStep"
+      disabled="{{saving}}"
+    >上一步</t-button>
+    <t-button
+      wx:if="{{currentStep < steps.length - 1}}"
+      class="footer-btn"
+      theme="primary"
+      size="large"
+      bind:tap="nextStep"
+      disabled="{{saving || !canWrite}}"
+    >下一步</t-button>
+    <t-button
+      wx:if="{{currentStep === steps.length - 1 && !saved}}"
+      class="footer-btn"
+      theme="primary"
+      size="large"
+      loading="{{saving}}"
+      bind:tap="save"
+      disabled="{{saving || !canWrite || loading}}"
+    >{{saving ? '保存中' : '保存配置'}}</t-button>
+  </view>
+</view>

@@ -1,0 +1,183 @@
+<!-- 学生上报菜单页面 -->
+<view class="report-menu-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="学生上报"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <view class="school-banner" wx:if="{{schoolLabel || schoolConfigStatus}}">
+    <text class="school-banner-name" wx:if="{{schoolLabel}}">{{schoolLabel}}</text>
+    <text class="school-banner-status" wx:if="{{schoolConfigStatus}}">{{schoolConfigStatus}}</text>
+  </view>
+
+  <!-- 步骤提示：绑定与订阅 -->
+  <view class="steps-wrapper">
+    <t-steps layout="vertical" current="{{stepsCurrent}}">
+      <t-step-item title="绑定微信账号" content="用于账号关联与消息接收" />
+      <t-step-item title="开启消息订阅" content="{{subscribeStepContent}}">
+      </t-step-item>
+    </t-steps>
+  </view>
+
+  <!-- 微信绑定功能 -->
+  <view class="function-buttons">
+    <!-- 未绑定状态 -->
+    <view class="function-button" wx:if="{{wechatBindingStatus === 'unbound' || wechatBindingStatus === 'error'}}" bind:tap="bindWechatAccount">
+      <view class="button-icon">
+        <t-icon name="link" size="80rpx" color="#0052d9" />
+      </view>
+      <view class="button-content">
+        <view class="button-title">微信账号绑定</view>
+        <view class="button-description">绑定微信账号，及时接收任务通知</view>
+        <view class="task-info">
+          <t-tag 
+            wx:if="{{wechatBindingStatus === 'unbound'}}" 
+            size="small" 
+            theme="default"
+          >
+            未绑定
+          </t-tag>
+          <t-tag 
+            wx:if="{{wechatBindingStatus === 'error'}}" 
+            size="small" 
+            theme="danger"
+          >
+            绑定失败
+          </t-tag>
+        </view>
+      </view>
+      <view class="button-arrow">
+        <t-icon name="chevron-right" size="32rpx" color="#999999" />
+      </view>
+    </view>
+    
+    <!-- 绑定状态显示 -->
+    <view class="function-button" wx:if="{{wechatBindingStatus === 'bound'}}" bind:tap="showSubscriptionModal">
+      <view class="button-icon">
+        <t-icon name="check-circle-filled" size="80rpx" color="#00a870" />
+      </view>
+      <view class="button-content">
+        <view class="button-title">微信账号绑定</view>
+        <view class="button-description">已绑定微信账号，可接收查寝任务通知</view>
+        <view class="task-info">
+          <t-tag size="small" theme="success">
+            已绑定
+          </t-tag>
+        </view>
+      </view>
+      <view class="button-arrow">
+        <t-icon name="chevron-right" size="32rpx" color="#999999" />
+      </view>
+    </view>
+    
+    <!-- 绑定中状态 -->
+    <view class="function-button" wx:if="{{wechatBindingStatus === 'binding'}}" disabled>
+      <view class="button-icon">
+        <t-icon name="loading" size="80rpx" color="#0052d9" />
+      </view>
+      <view class="button-content">
+        <view class="button-title">微信账号绑定</view>
+        <view class="button-description">正在绑定微信账号...</view>
+        <view class="task-info">
+          <t-tag size="small" theme="primary">
+            绑定中
+          </t-tag>
+        </view>
+      </view>
+      <view class="button-arrow">
+        <t-loading size="small" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 订阅状态卡片（与下方样式一致的圆角矩形） -->
+  <view class="subscription-card">
+    <view class="subscription-item">
+      <view class="item-content">
+        <view class="item-title">问题处理提醒</view>
+        <view class="item-description">{{problemSubscribeHint}}</view>
+      </view>
+      <view class="item-right">
+        <t-tag theme="{{problemSubscribeEnabled ? (subProblemAccepted ? 'success' : 'danger') : 'default'}}" size="small">{{problemSubscribeEnabled ? (subProblemAccepted ? '已开启' : '未开启') : (schoolConfigMode === 'unavailable' ? '暂不可用' : '未配置')}}</t-tag>
+        <t-button size="small" shape="circle" variant="light" theme="primary" disabled="{{!problemSubscribeEnabled}}" icon="{{subProblemAccepted ? 'refresh' : 'notification'}}" bind:tap="{{problemSubscribeEnabled ? (subProblemAccepted ? 'onRecheckProblem' : 'onSubscribeProblem') : 'onSubscribeProblem'}}" />
+      </view>
+    </view>
+    
+    <view class="subscription-divider"></view>
+    
+    <view class="subscription-item">
+      <view class="item-content">
+        <view class="item-title">工作任务通知</view>
+        <view class="item-description">{{taskSubscribeHint}}</view>
+      </view>
+      <view class="item-right">
+        <t-tag theme="{{taskSubscribeEnabled ? (subTaskAccepted ? 'success' : 'danger') : 'default'}}" size="small">{{taskSubscribeEnabled ? (subTaskAccepted ? '已开启' : '未开启') : (schoolConfigMode === 'unavailable' ? '暂不可用' : '未配置')}}</t-tag>
+        <t-button size="small" shape="circle" variant="light" theme="primary" disabled="{{!taskSubscribeEnabled}}" icon="{{subTaskAccepted ? 'refresh' : 'notification'}}" bind:tap="{{taskSubscribeEnabled ? (subTaskAccepted ? 'onRecheckTask' : 'onSubscribeTask') : 'onSubscribeTask'}}" />
+      </view>
+    </view>
+  </view>
+
+  
+  
+
+  <!-- 分割线：干部辅助查寝 -->
+  <view class="divider-section">
+    <t-divider content="干部辅助查寝" />
+  </view>
+
+  <!-- 辅助查寝入口区域 -->
+  <view class="inspection-section">
+    <!-- 加载状态 -->
+    <view class="loading-container" wx:if="{{loading}}">
+      <t-loading theme="dots" size="large" text="加载中..." />
+    </view>
+
+    <!-- 有查寝任务 -->
+    <view class="function-button" wx:elif="{{hasInspectionTask}}" bind:tap="navigateToInspection">
+      <view class="button-icon">
+        <t-icon name="check-circle" size="80rpx" color="#00a870" />
+      </view>
+      <view class="button-content">
+        <view class="button-title">辅助查寝</view>
+        <view class="button-description">执行分配的查寝任务</view>
+        <view class="task-info" wx:if="{{inspectionTasks.length > 0}}">
+          <t-tag size="small" theme="primary" wx:if="{{inspectionTasks.length === 1}}">
+            负责寝室：{{inspectionTasks[0].dormitoryNumber}}
+          </t-tag>
+          <t-tag size="small" theme="primary" wx:else>
+            负责寝室：{{inspectionTasks.length}}个
+          </t-tag>
+        </view>
+      </view>
+      <view class="button-arrow">
+        <t-icon name="chevron-right" size="32rpx" color="#999999" />
+      </view>
+    </view>
+
+    <!-- 无查寝任务 - 空状态 -->
+    <view class="empty-inspection" wx:else>
+      <t-icon name="inbox" size="48rpx" color="#BBBBBB" />
+      <text class="empty-text">暂无查寝任务</text>
+    </view>
+  </view>
+
+  
+
+  <!-- 底部安全区域 -->
+  <view class="footer-safe-area"></view>
+</view>
+
+<!-- 订阅失败重试弹窗 -->
+<t-dialog
+  visible="{{showSubscribeRetryDialog}}"
+  title="订阅失败"
+  content="订阅授权失败或被系统拦截，请重试并确保由您的点击触发"
+  confirm-btn="知道了"
+  show-cancel="{{false}}"
+  bind:confirm="onCancelRetrySubscribe"
+/>
+
+<!-- 底部导航栏 -->
+<student-tabbar current="report"></student-tabbar>

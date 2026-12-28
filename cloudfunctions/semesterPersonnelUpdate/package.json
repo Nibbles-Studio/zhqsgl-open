@@ -1,0 +1,10 @@
+{
+  "name": "semesterPersonnelUpdate",
+  "version": "1.0.0",
+  "description": "按学生入学年份预览并批量删除毕业班账号",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

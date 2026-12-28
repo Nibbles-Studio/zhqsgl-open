@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 私下安全通告
+    url: https://github.com/NibblesProject/zhqsgl-open/security/advisories/new
+    about: 密钥、账号、身份、校名或机器路径请提交私人安全通告，不要写入公开议题。

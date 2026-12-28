@@ -1,0 +1,401 @@
+/* 登录页面 - TDesign风格 */
+.login-container {
+  min-height: 100vh;
+  background: #f8f9fa;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0 32rpx;
+  box-sizing: border-box;
+}
+
+.login-heading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 56rpx;
+}
+
+.login-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 24rpx;
+  background: #0052d9;
+  margin-right: 22rpx;
+}
+
+.login-title {
+  color: #142d54;
+  font-size: 48rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+/* 登录表单 */
+.login-form {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 48rpx 32rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 600rpx;
+}
+
+/* 登录Tab区域 */
+.login-tabs {
+  margin-bottom: 32rpx;
+}
+
+/* TDesign Tab组件样式 */
+.t-tabs {
+  background: #ffffff;
+}
+
+.t-tabs__nav {
+  border-radius: 12rpx;
+  padding: 8rpx;
+}
+
+.t-tabs__nav-item {
+  font-size: 28rpx;
+  color: #666666;
+  padding: 16rpx 24rpx;
+  border-radius: 8rpx;
+  transition: all 0.3s ease;
+}
+
+.t-tabs__nav-item--active {
+  background: #ffffff;
+  color: #1890ff;
+  font-weight: 500;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.t-tabs__content {
+  padding: 0;
+}
+
+/* 登录内容区域 */
+.login-content {
+  margin-bottom: 24rpx;
+}
+
+/* TDesign Cell组件样式 */
+.t-cell-group {
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin-bottom: 32rpx;
+}
+
+.t-cell {
+  background: #ffffff;
+  border-bottom: none;
+  padding: 0 32rpx;
+  display: flex;
+  align-items: center;
+  min-height: 56rpx;
+}
+
+.t-cell:last-child {
+  border-bottom: none;
+}
+
+/* Cell标题样式 */
+.t-cell__title {
+  font-size: 28rpx;
+  color: #333333;
+  font-weight: 500;
+  min-width: 120rpx;
+  display: flex;
+  align-items: center;
+  height: 56rpx;
+}
+
+/* Cell内容区域 */
+.t-cell__note {
+  flex: 1;
+  margin-left: 20rpx;
+  display: flex;
+  align-items: center;
+  height: 56rpx;
+}
+
+/* 登录按钮区域 */
+.login-button {
+  margin-top: 32rpx;
+  margin-bottom: 24rpx;
+}
+
+/* 忘记密码区域 */
+.forgot-password {
+  text-align: center;
+  margin-top: 16rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16rpx;
+}
+
+/* 分隔符样式 */
+.separator {
+  color: #d9d9d9;
+  font-size: 24rpx;
+}
+
+/* TDesign Link组件样式 */
+.t-link {
+  font-size: 26rpx;
+  color: #1890ff;
+  text-decoration: none;
+}
+
+.t-link:hover {
+  color: #40a9ff;
+}
+
+/* TDesign按钮样式覆盖 */
+.t-button--theme-primary {
+  background: #1890ff;
+  border-color: #1890ff;
+  border-radius: 12rpx;
+  height: 88rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+}
+
+.t-button--theme-primary:hover {
+  background: #40a9ff;
+  border-color: #40a9ff;
+}
+
+.t-button--size-large {
+  height: 88rpx;
+  font-size: 32rpx;
+}
+
+.t-button--block {
+  width: 100%;
+}
+
+/* TDesign输入框样式覆盖 */
+.t-input {
+  border-radius: 8rpx;
+  border: 1rpx solid #d9d9d9;
+  padding: 12rpx 12rpx;
+  font-size: 28rpx;
+  color: #333333;
+  background: #ffffff;
+  height: 36rpx;
+  line-height: 32rpx;
+}
+
+/* 调整密码输入框的点号大小 */
+input[type="password"] {
+  font-size: 20rpx !important;
+  letter-spacing: 2rpx;
+}
+
+/* 密码输入框的占位符保持正常大小 */
+input[type="password"]::-webkit-input-placeholder {
+  font-size: 28rpx !important;
+  letter-spacing: normal;
+}
+
+.t-input--focus {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2rpx rgba(24, 144, 255, 0.2);
+}
+
+.t-input__placeholder {
+  color: #999999;
+  font-size: 28rpx;
+}
+
+/* TDesign复选框样式 */
+.t-checkbox {
+  font-size: 26rpx;
+  color: #595959;
+}
+
+/* 底部链接 */
+.login-footer {
+  text-align: center;
+}
+
+.footer-links {
+  margin-bottom: 24rpx;
+}
+
+.link-text {
+  color: #1890ff;
+  font-size: 26rpx;
+  text-decoration: underline;
+}
+
+.link-divider {
+  color: #8c8c8c;
+  margin: 0 16rpx;
+}
+
+.agreement-text {
+  color: #595959;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.agreement-text .link-text {
+  color: #1890ff;
+  font-size: 22rpx;
+}
+
+/* 响应式设计 */
+@media screen and (max-height: 600px) {
+  .login-heading {
+    margin-bottom: 28rpx;
+  }
+
+  .login-title {
+    font-size: 36rpx;
+  }
+}
+
+/* 加载状态 */
+.t-button--loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* 禁用状态 */
+.t-button--disabled {
+  background: #f5f5f5;
+  border-color: #d9d9d9;
+  color: rgba(0, 0, 0, 0.25);
+  cursor: not-allowed;
+}
+
+/* 自定义隐私弹窗样式 */
+.privacy-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.privacy-modal.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.privacy-modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+.privacy-modal-content {
+  position: relative;
+  z-index: 2;
+  background: #ffffff;
+  border-radius: 24rpx 24rpx 0 0;
+  width: 100%;
+  max-width: 750rpx;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  box-shadow: 0 -8rpx 32rpx rgba(0, 0, 0, 0.1);
+}
+
+.privacy-modal.show .privacy-modal-content {
+  transform: translateY(0);
+}
+
+.privacy-modal-header {
+  padding: 48rpx 32rpx 24rpx;
+  text-align: center;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.privacy-modal-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.privacy-modal-body {
+  padding: 32rpx;
+}
+
+.privacy-modal-text {
+  font-size: 28rpx;
+  color: #666666;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.privacy-modal-footer {
+  padding: 24rpx 32rpx 48rpx;
+  display: flex;
+  gap: 24rpx;
+}
+
+.privacy-btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.privacy-btn-cancel {
+  background: #f5f5f5;
+  color: #666666;
+}
+
+.privacy-btn-cancel:active {
+  background: #e8e8e8;
+}
+
+.privacy-btn-confirm {
+  background: #1890ff;
+  color: #ffffff;
+}
+
+.privacy-btn-confirm:active {
+  background: #40a9ff;
+}
+
+.change-title {
+  color: #142d54;
+  font-size: 36rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.change-note,
+.change-hint {
+  color: #666666;
+  font-size: 26rpx;
+  line-height: 1.6;
+  margin-bottom: 24rpx;
+}

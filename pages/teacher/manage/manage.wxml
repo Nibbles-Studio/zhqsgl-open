@@ -1,0 +1,74 @@
+<!-- 辅导员端管理中心 -->
+<view class="manage-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="管理中心"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 功能宫格 -->
+  <view class="function-grid">
+    
+    <view class="grid-container">
+      <!-- 学生管理 -->
+      <view class="grid-item" bind:tap="navigateToStudents">
+        <view class="grid-icon student">
+          <t-icon name="user" size="48rpx" />
+        </view>
+        <view class="grid-title">学生管理</view>
+        <view class="grid-desc">管理学生信息</view>
+      </view>
+
+      <!-- 寝室标记管理 -->
+      <view class="grid-item" bind:tap="navigateToDormitoryTags">
+        <view class="grid-icon tag">
+          <t-icon name="tag" size="48rpx" />
+        </view>
+        <view class="grid-title">寝室标记</view>
+        <view class="grid-desc">管理特殊标记</view>
+      </view>
+
+      <!-- 寝室列表 -->
+      <view class="grid-item" bind:tap="navigateToDormitoryList">
+        <view class="grid-icon dormitory">
+          <t-icon name="home" size="48rpx" />
+        </view>
+        <view class="grid-title">寝室列表</view>
+        <view class="grid-desc">查看寝室信息</view>
+      </view>
+
+      <!-- 寝室检查 -->
+      <view class="grid-item" bind:tap="navigateToInspection">
+        <view class="grid-icon inspection">
+          <t-icon name="search" size="48rpx" />
+        </view>
+        <view class="grid-title">寝室检查</view>
+        <view class="grid-desc">开展检查工作</view>
+      </view>
+
+      <!-- 数据统计 -->
+      <view class="grid-item" bind:tap="navigateToStatistics">
+        <view class="grid-icon statistics">
+          <t-icon name="chart" size="48rpx" />
+        </view>
+        <view class="grid-title">数据统计</view>
+        <view class="grid-desc">查看数据统计</view>
+      </view>
+
+      <!-- 功能开发中 -->
+      <view class="grid-item disabled">
+        <view class="grid-icon coming-soon">
+          <t-icon name="time" size="48rpx" />
+        </view>
+        <view class="grid-title">功能开发中</view>
+        <view class="grid-desc">敬请期待</view>
+      </view>
+    </view>
+  </view>
+
+  
+
+  <!-- 底部导航栏 -->
+  <teacher-tabbar current="manage" />
+</view>

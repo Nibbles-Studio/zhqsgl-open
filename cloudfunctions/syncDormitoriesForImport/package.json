@@ -1,0 +1,10 @@
+{
+  "name": "syncDormitoriesForImport",
+  "version": "1.0.0",
+  "description": "批量导入后同步寝室数据（不包含教师信息）",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

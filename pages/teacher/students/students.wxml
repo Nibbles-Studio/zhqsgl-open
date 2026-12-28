@@ -1,0 +1,172 @@
+<!-- 学生管理页面 -->
+<view class="students-container">
+  <!-- 顶部导航栏 - 黑色常规字体 -->
+  <t-navbar
+    title="学生管理"
+    left-arrow
+    bind:left-click="goBack"
+    background="#ffffff"
+    color="#333333"
+  />
+
+  <!-- 统计信息 -->
+  <view class="stats-section">
+    <view class="stats-grid">
+      <view class="stat-item">
+        <view class="stat-number">{{statistics.totalStudents}}</view>
+        <view class="stat-label">学生总数</view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-number">{{statistics.activeDormitories}}</view>
+        <view class="stat-label">在住寝室</view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-number">{{statistics.maleStudents}}</view>
+        <view class="stat-label">男生</view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-number">{{statistics.femaleStudents}}</view>
+        <view class="stat-label">女生</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作栏 -->
+  <!-- <view class="action-bar">
+    <t-button theme="default" size="small" bind:tap="exportData">
+      <view class="button-content">
+        <t-icon name="file-excel" size="32rpx" />
+        <text>导出数据</text>
+      </view>
+    </t-button>
+  </view> -->
+
+  <!-- 搜索栏 -->
+  <view class="search-section">
+    <t-search 
+      value="{{searchKeyword}}" 
+      placeholder="搜索学生姓名、学号、寝室号" 
+      bind:change="onSearchChange"
+      bind:submit="onSearchSubmit"
+      bind:clear="onSearchClear"
+    />
+  </view>
+
+  <!-- 筛选标签 -->
+  <view class="filter-section">
+    <t-tabs value="{{activeFilter}}" bind:change="onFilterChange">
+      <t-tab-panel label="全部" value="all" />
+      <t-tab-panel label="男生" value="male" />
+      <t-tab-panel label="女生" value="female" />
+      <t-tab-panel label="党员" value="party" />
+      <t-tab-panel label="学生干部" value="cadre" />
+    </t-tabs>
+  </view>
+
+  <!-- 学生列表 -->
+  <view class="students-list">
+    <t-cell-group wx:if="{{filteredStudents.length > 0}}">
+      <t-cell
+        wx:for="{{filteredStudents}}"
+        wx:key="id"
+        title="{{item.name}}"
+        note="{{item.studentId}} | {{item.dormitoryNumber}}"
+        left-icon="user"
+        arrow
+        hover
+        bind:tap="viewStudentDetail"
+        data-student="{{item}}"
+        class="student-cell"
+      >
+        <view slot="note" class="cell-note">
+          <t-tag wx:if="{{item.isPartyMember}}" theme="success" size="small">党员</t-tag>
+          <t-tag wx:if="{{item.isCadre}}" theme="primary" size="small">干部</t-tag>
+        </view>
+      </t-cell>
+    </t-cell-group>
+
+    <!-- 空状态 -->
+    <t-empty wx:if="{{filteredStudents.length === 0}}" icon="user" description="暂无学生数据" />
+
+    <!-- 加载更多按钮 -->
+    <view class="load-more-section" wx:if="{{filteredStudents.length > 0 && hasMore}}">
+      <t-button
+        theme="default"
+        size="large"
+        loading="{{loadingMore}}"
+        bind:tap="loadMoreStudents"
+        class="load-more-btn"
+      >
+        {{loadingMore ? '加载中...' : '加载更多'}}
+      </t-button>
+    </view>
+  </view>
+
+
+  <!-- 学生详情弹窗 -->
+  <t-popup visible="{{showDetailDialog}}" placement="bottom" bind:visible-change="onDetailDialogChange">
+    <view class="detail-dialog">
+      <view class="detail-header">
+        <view class="student-info">
+          <view class="user-icon-wrapper">
+            <t-icon name="user" size="48rpx" color="#ffffff" />
+          </view>
+          <view class="student-basic">
+            <view class="student-name">{{currentStudent.name}}</view>
+            <view class="student-id">{{currentStudent.studentId}}</view>
+          </view>
+        </view>
+      </view>
+      
+      <scroll-view scroll-y class="detail-content">
+        <!-- 基本信息 -->
+        <view class="detail-section">
+          <view class="section-title">基本信息</view>
+          <t-cell-group>
+            <t-cell title="姓名" note="{{currentStudent.name}}" />
+            <t-cell title="学号" note="{{currentStudent.studentId}}" />
+            <t-cell title="手机号" note="{{currentStudent.phone}}" />
+            <t-cell title="性别" note="{{currentStudent.gender}}" />
+            <t-cell 
+              title="寝室号" 
+              note="{{currentStudent.dormitoryNumber}}" 
+              arrow
+              hover
+              bind:tap="viewDormitoryDetail"
+              data-dormitory-number="{{currentStudent.dormitoryNumber}}"
+            />
+            <t-cell title="班级" note="{{currentStudent.className || '未设置'}}" />
+            <t-cell title="入学年份" note="{{currentStudent.enrollmentYear || '未设置'}}" />
+            <t-cell title="身份" note="{{currentStudent.identity || '未设置'}}" />
+          </t-cell-group>
+        </view>
+
+        <!-- 特殊身份 -->
+        <view class="detail-section" wx:if="{{currentStudent.isPartyMember || currentStudent.isCadre || currentStudent.isZlx}}">
+          <view class="section-title">特殊身份</view>
+          <view class="identity-tags">
+            <t-tag wx:if="{{currentStudent.isPartyMember}}" theme="success">党员</t-tag>
+            <t-tag wx:if="{{currentStudent.isCadre}}" theme="primary">学生干部</t-tag>
+            <t-tag wx:if="{{currentStudent.isZlx}}" theme="warning">自理会干部</t-tag>
+          </view>
+        </view>
+
+        <!-- 账号信息 -->
+        <view class="detail-section">
+          <view class="section-title">账号信息</view>
+          <t-cell-group>
+            <t-cell title="注册时间" note="{{currentStudent.createTime || '未知时间'}}" />
+            <t-cell title="最后登录" note="{{currentStudent.lastLoginTime || '未登录'}}" />
+          </t-cell-group>
+        </view>
+      </scroll-view>
+
+    </view>
+  </t-popup>
+
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <t-loading theme="dots" size="large" text="加载中..." />
+  </view>
+</view>

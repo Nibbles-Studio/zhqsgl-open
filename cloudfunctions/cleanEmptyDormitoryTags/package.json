@@ -1,0 +1,15 @@
+{
+  "name": "cleanEmptyDormitoryTags",
+  "version": "1.0.0",
+  "description": "清理空寝室标记云函数",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+} 

@@ -1,0 +1,46 @@
+/* 教师端底部导航栏样式 - TDesign规范版 */
+.tabbar-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background-color: #ffffff;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* TDesign组件样式覆盖 */
+.t-tab-bar {
+  --td-tab-bar-border-color: transparent;
+  --td-tab-bar-bg-color: #ffffff;
+  --td-tab-bar-active-color: #0052d9;
+  --td-tab-bar-color: #666666;
+  padding: 8rpx 0;
+}
+
+.t-tab-bar-item {
+  padding: 16rpx 0;
+}
+
+.t-tab-bar-item__icon {
+  font-size: 48rpx;
+}
+
+.t-tab-bar-item__text {
+  font-size: 24rpx;
+  margin-top: 6rpx;
+}
+
+/* 适配iPhone底部安全区域 */
+@supports (padding-bottom: constant(safe-area-inset-bottom)) {
+  .tabbar-container {
+    padding-bottom: constant(safe-area-inset-bottom);
+  }
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .tabbar-container {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

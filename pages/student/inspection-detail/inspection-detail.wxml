@@ -1,0 +1,293 @@
+<!-- 学生端检查详情页面 -->
+<view class="inspection-detail-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="检查详情"
+    left-arrow
+    bind:left-click="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <t-loading theme="dots" size="large" text="加载中..." />
+  </view>
+
+  <!-- 检查详情内容 -->
+  <view class="detail-content" wx:else>
+    <!-- 检查结果 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">检查结果</text>
+      </view>
+      <view class="result-card">
+        <view class="result-status" wx:if="{{!inspection.hasIssues}}">
+          <t-icon name="check-circle-filled" size="80rpx" color="#00a870" />
+          <view class="result-text">检查通过</view>
+          <view class="result-desc">寝室状况良好，无问题发现</view>
+        </view>
+        <view class="result-status" wx:else>
+          <t-icon name="error-circle-filled" size="80rpx" color="#e34d59" />
+          <view class="result-text">发现问题</view>
+          <view class="result-desc">需要整改相关问题</view>
+          <!-- 发现问题标签 -->
+          <view class="issues-tags">
+            <t-tag 
+              wx:for="{{inspection.issues}}" 
+              wx:key="index"
+              theme="warning" 
+              size="medium" 
+              variant="light"
+            >
+              {{item.name || item}}
+            </t-tag>
+          </view>
+        </view>
+      </view>
+    </view>
+
+
+    <!-- 检查信息 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">检查信息</text>
+      </view>
+      <t-cell-group>
+        <t-cell title="检查时间" note="{{inspection.inspectionTime}}" />
+        <t-cell title="检查人员" note="{{inspection.inspectorDisplay || '未知'}}" />
+        <t-cell title="寝室号" note="{{inspection.dormitoryNumber || '未知'}}" />
+        <t-cell wx:if="{{inspection.hasIssues && (inspection.deadline || inspection.rectificationDeadline)}}" title="整改截止时间" note="{{inspection.deadline || inspection.rectificationDeadline}}" />
+      </t-cell-group>
+    </view>
+
+    <!-- 检查项目详情 -->
+    <view class="section" wx:if="{{inspection.checkItems && inspection.checkItems.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">检查项目</text>
+      </view>
+      <t-cell-group>
+        <t-cell 
+          wx:for="{{inspection.checkItems}}" 
+          wx:key="id"
+          title="{{item.name}}"
+          note="{{item.status === 'pass' ? '通过' : '不通过'}}"
+        >
+          <view slot="description" wx:if="{{item.notes}}">
+            {{item.notes}}
+          </view>
+        </t-cell>
+      </t-cell-group>
+    </view>
+
+    <!-- 检查照片 -->
+    <view class="section" wx:if="{{inspection.photos && inspection.photos.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">检查照片</text>
+      </view>
+      <view class="photos-grid">
+        <view 
+          class="photo-item" 
+          wx:for="{{inspection.photos}}" 
+          wx:key="index"
+          data-index="{{index}}"
+          bind:tap="previewPhoto"
+        >
+          <image 
+            src="{{item.url || item.tempFilePath}}" 
+            mode="aspectFill"
+            class="photo-image"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 总体备注 -->
+    <view class="section" wx:if="{{inspection.overallNotes}}">
+      <view class="section-header">
+        <text class="section-title">总体备注</text>
+      </view>
+      <view class="notes-content">
+        {{inspection.overallNotes}}
+      </view>
+    </view>
+
+    <!-- 整改状态 -->
+    <view class="section" wx:if="{{inspection.hasIssues}}">
+      <view class="section-header">
+        <text class="section-title">整改状态</text>
+        <t-tag 
+          theme="{{inspection.rectificationStatus === 'approved' ? 'success' : inspection.rectificationStatus === 'completed' ? 'primary' : 'warning'}}" 
+          size="small"
+          variant="{{inspection.rectificationStatus === 'pending' || !inspection.rectificationStatus ? 'filled' : 'light'}}"
+        >
+          {{inspection.rectificationStatus === 'approved' ? '已整改' : inspection.rectificationStatus === 'completed' ? '待审核' : '待整改'}}
+        </t-tag>
+      </view>
+      
+      <!-- 提交整改按钮 -->
+      <view class="rectification-actions" wx:if="{{!inspection.rectificationStatus || inspection.rectificationStatus === 'pending'}}">
+        <view class="submit-rectification" bind:tap="submitRectification">
+          <view class="submit-icon">
+            <t-icon name="edit" size="48rpx" color="#ff9800" />
+          </view>
+          <view class="submit-content">
+            <view class="submit-title">提交整改</view>
+            <view class="submit-desc">点击上传整改照片和说明</view>
+          </view>
+          <t-icon name="chevron-right" size="32rpx" color="#999" />
+        </view>
+      </view>
+      
+      <!-- 已提交的整改信息 -->
+      <view class="submitted-rectification" wx:if="{{inspection.rectificationStatus === 'completed' || inspection.rectificationStatus === 'approved'}}">
+        <!-- 整改信息卡片 -->
+        <view class="rectification-card">
+          <view class="card-header">
+            <t-icon name="edit" size="32rpx" color="#ff9800" />
+            <text class="card-title">整改信息</text>
+          </view>
+          
+          <view class="rectification-info">
+            <view class="info-item">
+              <view class="info-label">
+                <t-icon name="time" size="24rpx" color="#999" />
+                <text>提交时间</text>
+              </view>
+              <text class="info-value">{{inspection.submittedAt || '未知'}}</text>
+            </view>
+            
+            <view class="info-item" wx:if="{{inspection.rectificationDescription}}">
+              <view class="info-label">
+                <t-icon name="chat" size="24rpx" color="#999" />
+                <text>整改说明</text>
+              </view>
+              <view class="info-value description-text">{{inspection.rectificationDescription}}</view>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 整改照片 -->
+        <view class="rectification-photos" wx:if="{{inspection.rectificationPhotos && inspection.rectificationPhotos.length > 0}}">
+          <view class="photos-header">
+            <t-icon name="image" size="32rpx" color="#ff9800" />
+            <text class="photos-title">整改照片</text>
+            <text class="photos-count">({{inspection.rectificationPhotos.length}}张)</text>
+          </view>
+          <view class="photos-grid">
+            <view 
+              class="photo-item" 
+              wx:for="{{inspection.rectificationPhotos}}" 
+              wx:key="index"
+              data-index="{{index}}"
+              bind:tap="previewRectificationPhoto"
+            >
+              <image 
+                src="{{item.url || item.tempFilePath}}" 
+                mode="aspectFill"
+                class="photo-image"
+              />
+              <view class="photo-overlay">
+                <t-icon name="zoom-in" size="24rpx" color="#fff" />
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 审核结果 -->
+        <view class="review-result" wx:if="{{inspection.rectificationStatus === 'approved'}}">
+          <view class="review-header">
+            <t-icon name="check-circle-filled" size="32rpx" color="#00a870" />
+            <text class="review-title">整改审核通过</text>
+          </view>
+          <view class="review-info" wx:if="{{inspection.reviewNotes}}">
+            <view class="review-label">
+              <t-icon name="chat" size="24rpx" color="#00a870" />
+              <text>审核备注</text>
+            </view>
+            <text class="review-notes">{{inspection.reviewNotes}}</text>
+          </view>
+          <view class="review-time" wx:if="{{inspection.reviewedAt}}">
+            <view class="review-label">
+              <t-icon name="time" size="24rpx" color="#00a870" />
+              <text>审核时间</text>
+            </view>
+            <text class="review-time-text">{{inspection.reviewedAt}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部安全区域 -->
+  <view class="footer-safe-area"></view>
+</view>
+
+<!-- 提交整改弹窗 -->
+<t-popup 
+  visible="{{showRectificationPopup}}" 
+  placement="bottom" 
+  bind:visible-change="onPopupVisibleChange"
+  bind:overlay-click="closeRectificationPopup"
+>
+  <view class="rectification-popup">
+    <view class="popup-header">
+      <text class="popup-title">提交整改</text>
+      <t-icon name="close" size="40rpx" color="#999" bind:tap="closeRectificationPopup" />
+    </view>
+    
+    <scroll-view class="popup-content" scroll-y enable-flex>
+      <!-- 整改说明 -->
+      <view class="form-section">
+        <view class="form-label">整改说明</view>
+        <t-textarea
+          value="{{rectificationDescription}}"
+          placeholder="请详细描述整改情况..."
+          maxlength="500"
+          bind:change="onDescriptionChange"
+          class="description-textarea"
+        />
+        <view class="char-count">{{rectificationDescription.length}}/500</view>
+      </view>
+      
+      <!-- 整改照片 -->
+      <view class="form-section">
+        <view class="form-label">整改照片</view>
+        <!-- 图片上传提示 -->
+        <view class="photo-upload-tip">
+          <text class="tip-text">请勿选择原图上传!</text>
+        </view>
+        <t-upload
+          files="{{rectificationUploadFiles}}"
+          gridConfig="{{gridConfig}}"
+          max="9"
+          config="{{uploadConfig}}"
+          bind:add="handleRectificationAdd"
+          bind:remove="handleRectificationRemove"
+          bind:click="handleRectificationClick"
+        />
+        <view class="upload-tip">最多可上传9张照片</view>
+      </view>
+    </scroll-view>
+    
+    <view class="popup-footer">
+      <t-button 
+        theme="default" 
+        size="large" 
+        bind:tap="closeRectificationPopup"
+        class="cancel-btn"
+      >
+        取消
+      </t-button>
+      <t-button 
+        theme="primary" 
+        size="large" 
+        bind:tap="submitRectificationForm"
+        class="submit-btn"
+        disabled="{{!canSubmit}}"
+      >
+        提交
+      </t-button>
+    </view>
+  </view>
+</t-popup>

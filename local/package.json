@@ -1,0 +1,9 @@
+{
+  "name": "NibblesProject-local-adapter",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "本地开发副本锁定的 TDesign 版本。prepareMiniapp 只按完整性校验下载压缩包并解压，不执行安装脚本。",
+  "dependencies": {
+    "tdesign-miniprogram": "1.10.1"
+  }
+}

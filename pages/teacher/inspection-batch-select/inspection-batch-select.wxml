@@ -1,0 +1,140 @@
+<!-- 批量选择寝室页面 -->
+<wxs module="_">
+  module.exports.contain = function(arr, key) { 
+    if (!arr) return false;
+    return arr.indexOf(key) > -1 
+  }
+</wxs>
+
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="批量选择寝室"
+    left-arrow
+    bind:left-click="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 搜索栏 -->
+  <view class="search-section">
+    <t-search 
+      value="{{searchKeyword}}" 
+      placeholder="搜索寝室号、学生姓名或标签"
+      bind:change="onSearchChange"
+      bind:submit="onSearch"
+      bind:clear="onSearchClear"
+    />
+  </view>
+
+  <!-- 筛选条件 -->
+  <view class="filter-section">
+    <view class="filter-item">
+      <text class="filter-label">楼栋:</text>
+      <picker bind:change="onBuildingChange" range="{{buildingOptions}}">
+        <view class="filter-value">{{filterOptions.building === 'all' ? '全部' : currentBuildingDisplayName}}</view>
+      </picker>
+    </view>
+    <view class="filter-item">
+      <text class="filter-label">楼层:</text>
+      <picker bind:change="onFloorChange" range="{{floorOptions}}">
+        <view class="filter-value">{{filterOptions.floor === 'all' ? '全部' : filterOptions.floor}}</view>
+      </picker>
+    </view>
+    <view class="filter-item">
+      <text class="filter-label">标签:</text>
+      <picker bind:change="onTagChange" range="{{tagOptions}}">
+        <view class="filter-value">{{filterOptions.tag === 'all' ? '全部' : filterOptions.tag}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 全选按钮 -->
+  <view class="select-all-section">
+    <t-checkbox 
+      checked="{{allSelected}}" 
+      bind:change="toggleSelectAll"
+    >
+      全选
+    </t-checkbox>
+  </view>
+
+  <!-- 寝室列表 -->
+  <view class="dormitory-list">
+    <t-checkbox-group value="{{selectedDormitoryIds}}" bind:change="onDormitorySelectionChange">
+      <view 
+        wx:for="{{filteredDormitories || dormitories}}" 
+        wx:key="id" 
+        class="dormitory-card {{_.contain(selectedDormitoryIds, item.id || item._id) ? 'dormitory-card--active' : ''}}"
+        bind:tap="onCardTap"
+        data-id="{{item.id || item._id}}"
+        data-index="{{index}}"
+      >
+        <t-icon wx:if="{{_.contain(selectedDormitoryIds, item.id || item._id)}}" name="check-circle" t-class="dormitory-card__icon" ariaHidden="{{true}}" />
+        <view class="dormitory-card__content">
+          <view class="dormitory-header">
+            <view class="dormitory-number">{{item.number || item.dormitoryNumber}}</view>
+            <view class="dormitory-meta">
+              <text class="dormitory-occupancy">{{item.currentCount || item.occupied}}/{{item.capacity}}</text>
+            </view>
+          </view>
+          
+          <view class="dormitory-students">
+            <text class="label">学生:</text>
+            <text class="value">{{item.studentNames || '暂无学生'}}</text>
+          </view>
+          
+          <!-- 显示寝室标签 -->
+          <view class="dormitory-tags" wx:if="{{item.tags && item.tags.length > 0}}">
+            <text class="label">标签:</text>
+            <view class="tags-container">
+              <t-tag
+                wx:for="{{item.tags}}"
+                wx:for-item="tag"
+                wx:key="index"
+                size="small"
+                theme="{{tag.type}}"
+                variant="light"
+                class="dormitory-tag"
+              >
+                {{tag.name}}
+              </t-tag>
+            </view>
+          </view>
+        </view>
+      </view>
+    </t-checkbox-group>
+
+    <!-- 加载更多按钮 -->
+    <view class="load-more" wx:if="{{dormitories.length > 0 && hasMore}}">
+      <t-button 
+        theme="default" 
+        size="large" 
+        bind:tap="loadMoreDormitories"
+        loading="{{loadingMore}}"
+      >
+        {{loadingMore ? '加载中...' : '加载更多'}}
+      </t-button>
+    </view>
+
+    <!-- 空状态 -->
+    <t-empty wx:if="{{dormitories.length === 0 && !loading}}" 
+      icon="room" 
+      description="暂无寝室数据"
+    />
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="footer">
+    <view class="selected-count">已选择 {{selectedDormitories.length}} 个寝室</view>
+    <view class="action-buttons">
+      <t-button theme="default" bind:tap="cancelSelection">取消</t-button>
+      <t-button theme="primary" bind:tap="confirmSelection">确认选择</t-button>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <t-loading theme="dots" size="large" text="加载中..." />
+  </view>
+</view>

@@ -1,0 +1,962 @@
+/* 辅导员首页 - TDesign规范版 */
+.teacher-container {
+  min-height: 100vh;
+  background: #f5f7fa;
+  padding-bottom: 120rpx;
+}
+
+/* 用户信息卡片 */
+.user-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  margin: 24rpx;
+  border-radius: 24rpx;
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  border: 1rpx solid #f0f0f0;
+  position: relative;
+}
+
+
+.user-info {
+  display: flex;
+  align-items: center;
+  padding: 36rpx 32rpx;
+}
+
+/* 用户图标样式 */
+.user-icon-wrapper {
+  width: 96rpx;
+  height: 96rpx;
+  background: linear-gradient(135deg, #0052d9 0%, #2c8ef8 100%);
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 28rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 82, 217, 0.3);
+  transition: all 0.3s ease;
+}
+
+.user-card:active .user-icon-wrapper {
+  transform: scale(1.05);
+  box-shadow: 0 12rpx 32rpx rgba(0, 82, 217, 0.4);
+}
+
+.user-details {
+  flex: 1;
+  margin-left: 0;
+}
+
+.user-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12rpx;
+  background: linear-gradient(135deg, #1a1a1a 0%, #4a4a4a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.user-role {
+  font-size: 30rpx;
+  color: #666;
+  font-weight: 500;
+  letter-spacing: 0.5rpx;
+}
+
+.today-tasks {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 20rpx;
+  border-radius: 16rpx;
+  backdrop-filter: blur(10rpx);
+  min-width: 120rpx;
+}
+
+.task-number {
+  color: #ffffff;
+  font-size: 48rpx;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 8rpx;
+}
+
+.task-label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 22rpx;
+}
+
+/* 数据概览区域 */
+.overview-section {
+  margin: 0 24rpx 20rpx 24rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+}
+
+.section-header {
+  padding: 32rpx 32rpx 24rpx 32rpx;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+}
+
+.section-header::after {
+  content: '';
+  position: absolute;
+  left: 32rpx;
+  bottom: 0;
+  width: 60rpx;
+  height: 4rpx;
+  background: linear-gradient(90deg, #0052d9, #2c8ef8);
+  border-radius: 2rpx;
+}
+
+.overview-container {
+  background: #ffffff;
+}
+
+/* 概览网格 */
+.overview-grid {
+  display: flex;
+  gap: 24rpx;
+  padding: 32rpx 32rpx 0 32rpx;
+  background: #ffffff;
+}
+
+/* 分析区域 */
+.analysis-section {
+  padding: 32rpx;
+  background: #ffffff;
+}
+
+.analysis-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 24rpx;
+  position: relative;
+  padding-left: 20rpx;
+}
+
+.analysis-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6rpx;
+  height: 20rpx;
+  background: linear-gradient(135deg, #0052d9, #2c8ef8);
+  border-radius: 3rpx;
+}
+
+.grid-item {
+  flex: 1;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-radius: 20rpx;
+  padding: 36rpx 28rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.06);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2rpx solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.grid-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(90deg, #0052d9, #2c8ef8);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.grid-item:active {
+  transform: translateY(-4rpx) scale(0.98);
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.12);
+  border-color: #e3f2fd;
+}
+
+.grid-item:active::before {
+  opacity: 1;
+}
+
+.grid-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.grid-item:active .grid-icon {
+  transform: scale(1.1);
+}
+
+.grid-item.dormitories .grid-icon {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  color: #1976d2;
+}
+
+.grid-item.students .grid-icon {
+  background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+  color: #388e3c;
+}
+
+.grid-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.grid-number {
+  font-size: 56rpx;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin-bottom: 12rpx;
+  line-height: 1;
+  background: linear-gradient(135deg, #1a1a1a 0%, #4a4a4a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.grid-label {
+  font-size: 28rpx;
+  color: #666;
+  font-weight: 500;
+  letter-spacing: 0.5rpx;
+}
+
+/* 主标题样式 */
+.section-title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #1a1a1a;
+  position: relative;
+  padding-left: 32rpx;
+  letter-spacing: 1rpx;
+}
+
+.section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8rpx;
+  height: 32rpx;
+  background: linear-gradient(135deg, #0052d9, #2c8ef8);
+  border-radius: 4rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 82, 217, 0.3);
+}
+
+.result-stats {
+  display: flex;
+  gap: 20rpx;
+}
+
+.result-item {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  padding: 28rpx 20rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2rpx solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.result-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.result-item:active {
+  transform: translateY(-2rpx) scale(0.98);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+}
+
+.result-item:active::before {
+  opacity: 1;
+}
+
+.result-item.excellent::before {
+  background: linear-gradient(90deg, #ff9800, #ffb74d);
+}
+
+.result-item.good::before {
+  background: linear-gradient(90deg, #4caf50, #66bb6a);
+}
+
+.result-item.poor::before {
+  background: linear-gradient(90deg, #f44336, #ef5350);
+}
+
+.result-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.result-item:active .result-icon {
+  transform: scale(1.1);
+}
+
+.result-item.excellent .result-icon {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+  color: #f57c00;
+}
+
+.result-item.good .result-icon {
+  background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+  color: #388e3c;
+}
+
+.result-item.poor .result-icon {
+  background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+  color: #d32f2f;
+}
+
+.result-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.result-label {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+  font-weight: 500;
+}
+
+.result-number {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #1a1a1a;
+  line-height: 1;
+}
+
+/* 快捷操作区域 */
+.quick-actions-section {
+  margin: 0 24rpx 20rpx 24rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+}
+
+.quick-actions-container {
+  background: #ffffff;
+}
+
+/* 快捷操作 */
+.quick-actions {
+  padding: 32rpx;
+  background: #ffffff;
+}
+
+.primary-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 20rpx;
+  margin-bottom: 32rpx;
+}
+
+.primary-actions .t-button {
+  flex: 1;
+  height: 96rpx;
+  border-radius: 16rpx;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 寝室检查按钮 - 主要按钮 */
+.primary-actions .t-button[theme="primary"],
+.primary-actions .t-button--primary,
+.primary-actions .t-button--theme-primary {
+  background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 8rpx 24rpx rgba(25, 118, 210, 0.3), 0 4rpx 8rpx rgba(25, 118, 210, 0.2) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.primary-actions .t-button[theme="primary"]::before,
+.primary-actions .t-button--primary::before,
+.primary-actions .t-button--theme-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.primary-actions .t-button[theme="primary"]:active,
+.primary-actions .t-button--primary:active,
+.primary-actions .t-button--theme-primary:active {
+  transform: translateY(-2rpx) scale(0.98) !important;
+  box-shadow: 0 12rpx 32rpx rgba(25, 118, 210, 0.4), 0 6rpx 12rpx rgba(25, 118, 210, 0.3) !important;
+}
+
+/* 寝室列表按钮 - 线框按钮 */
+.primary-actions .t-button[theme="default"][variant="outline"],
+.primary-actions .t-button--default.t-button--variant-outline,
+.primary-actions .t-button--theme-default.t-button--variant-outline {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+  border: 3rpx solid #1976d2 !important;
+  color: #1976d2 !important;
+  box-shadow: 0 8rpx 24rpx rgba(25, 118, 210, 0.2), 0 4rpx 8rpx rgba(0, 0, 0, 0.1) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.primary-actions .t-button[theme="default"][variant="outline"]::before,
+.primary-actions .t-button--default.t-button--variant-outline::before,
+.primary-actions .t-button--theme-default.t-button--variant-outline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(25, 118, 210, 0.05) 0%, rgba(25, 118, 210, 0.02) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.primary-actions .t-button[theme="default"][variant="outline"]:active,
+.primary-actions .t-button--default.t-button--variant-outline:active,
+.primary-actions .t-button--theme-default.t-button--variant-outline:active {
+  transform: translateY(-2rpx) scale(0.98) !important;
+  background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%) !important;
+  border-color: #1565c0 !important;
+  box-shadow: 0 12rpx 32rpx rgba(25, 118, 210, 0.3), 0 6rpx 12rpx rgba(0, 0, 0, 0.15) !important;
+}
+
+.button-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  position: relative;
+  z-index: 2;
+}
+
+.button-content text {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+/* 使用自定义类名的样式 - 最高优先级 */
+.custom-primary-button,
+.custom-primary-button.t-button,
+.custom-primary-button[class*="t-button"] {
+  background: linear-gradient(135deg, #0052d9 0%, #1976d2 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 8rpx 24rpx #0052d94d, 0 4rpx 8rpx #0052d933 !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+/* 针对TDesign按钮内部结构 */
+.custom-primary-button .t-button__content,
+.custom-primary-button .t-button__text {
+  color: #ffffff !important;
+  background: transparent !important;
+}
+
+.custom-primary-button .t-icon {
+  color: #ffffff !important;
+}
+
+
+.custom-primary-button:active,
+.custom-primary-button.t-button:active,
+.custom-primary-button[class*="t-button"]:active {
+  transform: translateY(-2rpx) scale(0.98) !important;
+  box-shadow: 0 12rpx 32rpx #0052d966, 0 6rpx 12rpx #0052d94d !important;
+  background: linear-gradient(135deg, #003d82 0%, #1565c0 100%) !important;
+}
+
+.custom-outline-button {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+  border: 3rpx solid #1976d2 !important;
+  color: #1976d2 !important;
+  box-shadow: 0 8rpx 24rpx #1976d233, 0 4rpx 8rpx #0000001a !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.custom-outline-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #1976d20d 0%, #1976d205 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.custom-outline-button:active {
+  transform: translateY(-2rpx) scale(0.98) !important;
+  background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%) !important;
+  border-color: #1565c0 !important;
+  box-shadow: 0 12rpx 32rpx #1976d24d, 0 6rpx 12rpx #00000026 !important;
+}
+
+/* 自定义按钮内容样式 */
+.custom-primary-button .button-content text,
+.custom-primary-button .button-content .t-icon {
+  color: #ffffff !important;
+  position: relative;
+  z-index: 2;
+}
+
+.custom-outline-button .button-content text,
+.custom-outline-button .button-content .t-icon {
+  color: #1976d2 !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* 额外的通用选择器确保样式生效 */
+.primary-actions .t-button {
+  position: relative !important;
+}
+
+.primary-actions .t-button view,
+.primary-actions .t-button text,
+.primary-actions .t-button .t-icon {
+  position: relative;
+  z-index: 2;
+}
+
+/* 针对可能的内部结构 */
+.primary-actions .t-button .t-button__content,
+.primary-actions .t-button .t-button__text,
+.primary-actions .t-button .t-button__icon {
+  position: relative;
+  z-index: 2;
+}
+
+/* 按钮内容文字和图标样式 */
+.primary-actions .t-button[theme="primary"] .button-content text,
+.primary-actions .t-button--primary .button-content text,
+.primary-actions .t-button--theme-primary .button-content text {
+  color: #ffffff !important;
+  position: relative;
+  z-index: 2;
+}
+
+.primary-actions .t-button[theme="default"][variant="outline"] .button-content text,
+.primary-actions .t-button--default.t-button--variant-outline .button-content text,
+.primary-actions .t-button--theme-default.t-button--variant-outline .button-content text {
+  color: #1976d2 !important;
+  position: relative;
+  z-index: 2;
+}
+
+.primary-actions .t-button[theme="primary"] .button-content .t-icon,
+.primary-actions .t-button--primary .button-content .t-icon,
+.primary-actions .t-button--theme-primary .button-content .t-icon {
+  color: #ffffff !important;
+  position: relative;
+  z-index: 2;
+}
+
+.primary-actions .t-button[theme="default"][variant="outline"] .button-content .t-icon,
+.primary-actions .t-button--default.t-button--variant-outline .button-content .t-icon,
+.primary-actions .t-button--theme-default.t-button--variant-outline .button-content .t-icon {
+  color: #1976d2 !important;
+  position: relative;
+  z-index: 2;
+}
+
+.secondary-actions {
+  margin-top: 0;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20rpx;
+}
+
+.action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  padding: 28rpx 20rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2rpx solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.action-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(90deg, #0052d9, #2c8ef8);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.action-item:active {
+  transform: translateY(-4rpx) scale(0.95);
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.15);
+  border-color: #e3f2fd;
+}
+
+.action-item:active::before {
+  opacity: 1;
+}
+
+.action-icon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  color: #666;
+}
+
+.action-item:active .action-icon {
+  transform: scale(1.1);
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.15);
+}
+
+.action-text {
+  font-size: 26rpx;
+  color: #333;
+  text-align: center;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
+}
+
+/* 问题列表样式 */
+.problem-icon {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+}
+
+.problem-icon.pending {
+  background-color: rgba(255, 152, 0, 0.1);
+  color: #ff9800;
+}
+
+.problem-icon.processing {
+  background-color: rgba(44, 142, 248, 0.1);
+  color: #2c8ef8;
+}
+
+.problem-icon.completed {
+  background-color: rgba(0, 168, 112, 0.1);
+  color: #00a870;
+}
+
+.problem-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-bottom: 8rpx;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  font-size: 22rpx;
+  color: #888888;
+}
+
+.problem-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+/* 图表样式 */
+.chart-section {
+  padding: 16rpx 32rpx;
+}
+
+.chart-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #0a0a0a;
+  margin-bottom: 16rpx;
+}
+
+.chart-placeholder {
+  background: #ffffff;
+  border-radius: 12rpx;
+  padding: 16rpx;
+}
+
+.chart-item {
+  margin-bottom: 16rpx;
+}
+
+.chart-bar {
+  height: 24rpx;
+  background-color: #f3f3f3;
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin-bottom: 8rpx;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 12rpx;
+}
+
+.chart-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: #888888;
+}
+
+/* 响应式设计 */
+@media screen and (max-width: 750rpx) {
+  .user-card {
+    margin: 20rpx;
+  }
+  
+  .user-info {
+    padding: 28rpx 24rpx;
+  }
+  
+  .user-icon-wrapper {
+    width: 80rpx;
+    height: 80rpx;
+    margin-right: 20rpx;
+  }
+  
+  .user-name {
+    font-size: 36rpx;
+  }
+  
+  .user-role {
+    font-size: 28rpx;
+  }
+  
+  .overview-section,
+  .quick-actions-section {
+    margin: 0 20rpx 16rpx 20rpx;
+  }
+  
+  .section-header {
+    padding: 28rpx 24rpx 20rpx 24rpx;
+  }
+  
+  .section-header::after {
+    left: 24rpx;
+    width: 50rpx;
+  }
+  
+  .section-title {
+    font-size: 32rpx;
+    padding-left: 28rpx;
+  }
+  
+  .section-title::before {
+    width: 6rpx;
+    height: 28rpx;
+  }
+  
+  .overview-grid {
+    gap: 16rpx;
+    padding: 24rpx 24rpx 0 24rpx;
+  }
+  
+  .analysis-section {
+    padding: 24rpx;
+  }
+  
+  .analysis-title {
+    font-size: 28rpx;
+    margin-bottom: 20rpx;
+  }
+  
+  .grid-item {
+    padding: 28rpx 20rpx;
+  }
+  
+  .grid-icon {
+    width: 80rpx;
+    height: 80rpx;
+    margin-right: 20rpx;
+  }
+  
+  .grid-number {
+    font-size: 48rpx;
+  }
+  
+  .grid-label {
+    font-size: 26rpx;
+  }
+  
+  .result-section {
+    margin: 0 20rpx 16rpx 20rpx;
+    padding: 24rpx;
+  }
+  
+  .result-stats {
+    gap: 16rpx;
+  }
+  
+  .result-item {
+    padding: 24rpx 16rpx;
+  }
+  
+  .result-icon {
+    width: 56rpx;
+    height: 56rpx;
+    margin-right: 16rpx;
+  }
+  
+  .result-number {
+    font-size: 36rpx;
+  }
+  
+  .result-label {
+    font-size: 22rpx;
+  }
+  
+  .quick-actions {
+    padding: 24rpx;
+  }
+  
+  .primary-actions {
+    gap: 16rpx;
+    margin-bottom: 24rpx;
+  }
+  
+  .primary-actions .t-button {
+    height: 88rpx;
+  }
+  
+  .button-content text {
+    font-size: 28rpx;
+  }
+  
+  .button-content .t-icon {
+    size: 28rpx;
+  }
+  
+  .action-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16rpx;
+  }
+  
+  .action-item {
+    padding: 24rpx 16rpx;
+    gap: 12rpx;
+  }
+  
+  .action-icon {
+    width: 72rpx;
+    height: 72rpx;
+  }
+  
+  .action-text {
+    font-size: 24rpx;
+  }
+}
+
+@media screen and (max-width: 480rpx) {
+  .action-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12rpx;
+  }
+  
+  .action-item {
+    padding: 20rpx 12rpx;
+  }
+  
+  .action-icon {
+    width: 64rpx;
+    height: 64rpx;
+  }
+  
+  .action-text {
+    font-size: 22rpx;
+  }
+  
+  .grid-item {
+    padding: 24rpx 16rpx;
+  }
+  
+  .grid-icon {
+    width: 72rpx;
+    height: 72rpx;
+    margin-right: 16rpx;
+  }
+  
+  .grid-number {
+    font-size: 44rpx;
+  }
+}

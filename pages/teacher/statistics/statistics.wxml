@@ -1,0 +1,182 @@
+<!-- 数据统计页面 -->
+<view class="statistics-container">
+  <!-- 顶部导航栏 - 黑色常规字体 -->
+  <t-navbar
+    title="数据统计"
+    left-arrow
+    bind:left-click="goBack"
+    background="#ffffff"
+    color="#333333"
+  />
+
+  <!-- 时间筛选 -->
+  <view class="time-filter">
+    <t-tabs value="{{currentTimeRange}}" bind:change="onTimeRangeChange">
+      <t-tab-panel label="本周" value="week" />
+      <t-tab-panel label="本月" value="month" />
+      <t-tab-panel label="全部" value="all" />
+      <t-tab-panel label="自定义" value="custom" />
+    </t-tabs>
+    <!-- 自定义时间范围面板 -->
+    <view wx:if="{{currentTimeRange === 'custom'}}" class="custom-range-panel">
+      <view class="custom-row">
+        <view class="custom-item">
+          <view class="custom-label">开始日期</view>
+          <picker mode="date" value="{{customStartDate}}" end="{{today}}" bindchange="onCustomStartChange">
+            <view class="custom-picker">{{customStartDate || '请选择开始日期'}}</view>
+          </picker>
+        </view>
+        <view class="custom-item">
+          <view class="custom-label">结束日期</view>
+          <picker mode="date" value="{{customEndDate}}" start="{{customStartDate || undefined}}" end="{{today}}" bindchange="onCustomEndChange">
+            <view class="custom-picker">{{customEndDate || '请选择结束日期'}}</view>
+          </picker>
+        </view>
+      </view>
+      <view class="custom-actions">
+        <t-button theme="primary" size="small" disabled="{{!(customStartDate && customEndDate)}}" bind:tap="applyCustomRange">应用</t-button>
+        <t-button size="small" variant="outline" bind:tap="resetCustomRange">重置</t-button>
+      </view>
+      <view class="custom-tips">请选择开始与结束日期后点击“应用”以更新统计数据</view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <t-loading theme="dots" size="large" text="加载中..." />
+  </view>
+
+  <!-- 详细统计标签页 -->
+  <view class="detail-tabs" wx:if="{{!loading}}">
+    <t-tabs value="{{currentTab}}" bind:change="onTabChange">
+      
+
+      <t-tab-panel label="检查统计" value="inspections">
+        <view class="tab-content">
+          <!-- 改为检查数量与待整改数量展示 -->
+          <view class="chart-section">
+            <view class="section-title">检查概览</view>
+            <view class="result-cards">
+              <view class="result-card excellent">
+                <view class="result-icon">
+                  <t-icon name="check-circle" size="32rpx" />
+                </view>
+                <view class="result-content">
+                  <view class="result-number">{{weeklyInspectedCount || 0}}</view>
+                  <view class="result-label">已查寝</view>
+                </view>
+              </view>
+              <view class="result-card poor">
+                <view class="result-icon">
+                  <t-icon name="error-circle" size="32rpx" />
+                </view>
+                <view class="result-content">
+                  <view class="result-number">{{weeklyPendingRectifications || 0}}</view>
+                  <view class="result-label">待整改</view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 检查频率 -->
+          <view class="chart-section">
+            <view class="section-title">检查频率 (按星期)</view>
+            
+            <view class="frequency-chart">
+              <view wx:if="{{!inspectionFrequency || inspectionFrequency.length === 0}}" class="chart-placeholder">
+                <view class="chart-placeholder-icon">
+                  <t-icon name="chart-bar" size="64rpx" />
+                </view>
+                <view class="chart-placeholder-text">暂无频率数据</view>
+              </view>
+              <block wx:else>
+                <view class="frequency-item" wx:for="{{inspectionFrequency}}" wx:key="day">
+                  <view class="frequency-bar">
+                    <view class="bar-fill" style="height: {{item.percentage || 0}}%;"></view>
+                  </view>
+                  <view class="frequency-label">{{item.day}}</view>
+                  <view class="frequency-count">{{item.count || 0}}次</view>
+                </view>
+              </block>
+            </view>
+            <!-- 图注 -->
+            <view class="chart-legend">
+              <view class="legend-item">
+                <view class="legend-color" style="background-color: #059669;"></view>
+                <view class="legend-text">检查次数 (柱高表示百分比)</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </t-tab-panel>
+
+      <!-- 问题统计 -->
+      <t-tab-panel label="问题统计" value="problems">
+        <view class="tab-content">
+          <!-- 问题概览 -->
+          <view class="chart-section">
+            <view class="section-title">问题概览</view>
+            <view class="result-cards">
+              <view class="result-card danger">
+                <view class="result-icon">
+                  <t-icon name="error-circle" size="32rpx" />
+                </view>
+                <view class="result-content">
+                  <view class="result-number">{{problemColorStats.redCount || 0}}</view>
+                  <view class="result-label">违规问题</view>
+                </view>
+              </view>
+              <view class="result-card warning">
+                <view class="result-icon">
+                  <t-icon name="time" size="32rpx" />
+                </view>
+                <view class="result-content">
+                  <view class="result-number">{{problemColorStats.yellowCount || 0}}</view>
+                  <view class="result-label">警告问题</view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 问题标签分布扇形图 -->
+          <view class="chart-section">
+            <view class="section-title">问题标签分布比例</view>
+            <view class="pie-chart-container">
+              <view wx:if="{{!problemTypeStats || problemTypeStats.length === 0}}" class="chart-placeholder">
+                <view class="chart-placeholder-icon">
+                  <t-icon name="chart-pie" size="64rpx" />
+                </view>
+                <view class="chart-placeholder-text">暂无问题标签数据</view>
+              </view>
+              <block wx:else>
+                <!-- 扇形图 -->
+                <view class="pie-chart">
+                  <canvas 
+                    canvas-id="problemPieChart" 
+                    class="pie-canvas"
+                    disable-scroll="true"
+                    type="2d"
+                    id="problemPieChart2d"
+                  ></canvas>
+                </view>
+                <!-- 图例 -->
+                <view class="pie-legend">
+                  <view class="legend-item" wx:for="{{problemTypeStats}}" wx:key="name">
+                    <view class="legend-color" style="background-color: {{item.color}};"></view>
+                    <view class="legend-text">
+                      <view class="legend-name">{{item.name}}</view>
+                    </view>
+                    <view class="legend-count">{{item.count}}次</view>
+                  </view>
+                </view>
+              </block>
+            </view>
+          </view>
+
+        </view>
+      </t-tab-panel>
+
+      
+    </t-tabs>
+  </view>
+</view>

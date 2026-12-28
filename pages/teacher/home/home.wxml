@@ -1,0 +1,154 @@
+<!-- 辅导员首页 - TDesign规范版 -->
+<view class="teacher-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="辅导员工作台"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-info">
+      <view class="user-icon-wrapper">
+        <t-icon name="user" size="48rpx" color="#ffffff" />
+      </view>
+      <view class="user-details">
+        <view class="user-name">{{userInfo.realName || userInfo.name || '老师'}}</view>
+        <view class="user-role">{{userInfo.department || userInfo.college || '未设置学院'}}</view>
+      </view>
+    </view>
+  </view>
+
+
+  <!-- 数据概览 -->
+  <view class="overview-section">
+    <view class="section-header">
+      <view class="section-title">数据概览</view>
+    </view>
+    <view class="overview-container">
+      <!-- 基础数据 -->
+      <view class="overview-grid">
+        <view class="grid-item dormitories">
+          <view class="grid-icon">
+            <t-icon name="home" size="48rpx" />
+          </view>
+          <view class="grid-info">
+            <view class="grid-number">{{stats.totalDormitories || 0}}</view>
+            <view class="grid-label">管辖寝室</view>
+          </view>
+        </view>
+        
+        <view class="grid-item students">
+          <view class="grid-icon">
+            <t-icon name="user-talk" size="48rpx" />
+          </view>
+          <view class="grid-info">
+            <view class="grid-number">{{stats.totalStudents || 0}}</view>
+            <view class="grid-label">学生总数</view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 本周检查分析 -->
+      <view class="analysis-section">
+        <view class="analysis-title">本周检查分析</view>
+        <view class="result-stats">
+          <view class="result-item poor">
+            <view class="result-icon">
+              <t-icon name="error-circle" size="32rpx" />
+            </view>
+            <view class="result-content">
+              <view class="result-number">{{weeklyPendingRectifications || 0}}</view>
+              <view class="result-label">待整改</view>
+            </view>
+          </view>
+          <view class="result-item good">
+            <view class="result-icon">
+              <t-icon name="check-circle-filled" size="32rpx" />
+            </view>
+            <view class="result-content">
+              <view class="result-number">{{weeklyRectifiedCount || 0}}</view>
+              <view class="result-label">已整改</view>
+            </view>
+          </view>
+          <view class="result-item excellent">
+            <view class="result-icon">
+              <t-icon name="check-circle" size="32rpx" />
+            </view>
+            <view class="result-content">
+              <view class="result-number">{{weeklyInspectedCount || 0}}</view>
+              <view class="result-label">已查寝</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据统计
+  <t-cell-group theme="card" title="数据统计">
+    
+  </t-cell-group> -->
+<!-- 快捷操作 -->
+<view class="quick-actions-section">
+  <view class="section-header">
+    <view class="section-title">快捷操作</view>
+  </view>
+  <view class="quick-actions-container">
+    <view class="quick-actions">
+      <view class="primary-actions">
+        <t-button theme="primary" size="large" bind:tap="startInspection" class="custom-primary-button" style="background: linear-gradient(135deg, #0052d9 0%, #1976d2 100%); border: none; color: #ffffff; box-shadow: 0 8rpx 24rpx #0052d94d, 0 4rpx 8rpx #0052d933;">
+          <view class="button-content">
+            <t-icon name="search" size="32rpx" color="#ffffff" />
+            <text style="color: #ffffff;">开始检查</text>
+          </view>
+        </t-button>
+        
+        <t-button theme="default" size="large" variant="outline" bind:tap="navigateToDormitoryList" class="custom-outline-button" style="border: 3rpx solid #1976d2; color: #1976d2;">
+          <view class="button-content">
+            <t-icon name="home" size="32rpx" color="#1976d2" />
+            <text style="color: #1976d2;">寝室列表</text>
+          </view>
+        </t-button>
+      </view>
+      
+      <view class="secondary-actions">
+        <view class="action-grid">
+          <view class="action-item" bind:tap="navigateToDormitoryCheck">
+            <view class="action-icon">
+              <t-icon name="assignment" size="48rpx" />
+            </view>
+            <view class="action-text">查寝</view>
+          </view>
+          
+          <view class="action-item" bind:tap="navigateToStatistics">
+            <view class="action-icon">
+              <t-icon name="chart" size="48rpx" />
+            </view>
+            <view class="action-text">数据</view>
+          </view>
+          
+          <view class="action-item" bind:tap="navigateToSettings">
+            <view class="action-icon">
+              <t-icon name="tag" size="48rpx" />
+            </view>
+            <view class="action-text">标记</view>
+          </view>
+          
+          <view class="action-item" bind:tap="navigateToStudents">
+            <view class="action-icon">
+              <t-icon name="user-talk" size="48rpx" />
+            </view>
+            <view class="action-text">学生</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+  
+  
+  <!-- 底部导航栏 -->
+  <teacher-tabbar current="home" />
+</view>

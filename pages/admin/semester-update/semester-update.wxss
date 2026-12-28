@@ -1,0 +1,135 @@
+.page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24rpx 24rpx 48rpx;
+  background: #f5f7fa;
+}
+
+.intro-card,
+.step-card,
+.notice-card {
+  background: #fff;
+  border-radius: 18rpx;
+  box-shadow: 0 8rpx 28rpx rgba(28, 45, 74, 0.06);
+}
+
+.intro-card {
+  margin-bottom: 32rpx;
+  padding: 30rpx;
+}
+
+.intro-title {
+  margin-bottom: 12rpx;
+  color: #222;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.intro-description,
+.step-description {
+  color: #777;
+  font-size: 25rpx;
+  line-height: 1.65;
+}
+
+.flow-list {
+  padding: 0 4rpx;
+}
+
+.flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+}
+
+.step-marker {
+  display: flex;
+  flex: 0 0 64rpx;
+  width: 64rpx;
+  height: 64rpx;
+  align-items: center;
+  justify-content: center;
+  border: 6rpx solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 700;
+  box-shadow: 0 4rpx 14rpx rgba(0, 82, 217, 0.2);
+}
+
+.step-marker-primary {
+  background: #0052d9;
+}
+
+.step-marker-secondary {
+  background: #20a675;
+}
+
+.step-marker-tertiary {
+  background: #8b5cf6;
+}
+
+.step-card {
+  flex: 1;
+  min-width: 0;
+  padding: 28rpx;
+}
+
+.step-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+
+.step-title {
+  color: #222;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.step-action {
+  margin-top: 22rpx;
+  color: #0052d9;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.step-action-secondary {
+  color: #16865e;
+}
+
+.step-action-tertiary {
+  color: #7541d8;
+}
+
+.flow-connector {
+  display: flex;
+  height: 76rpx;
+  align-items: center;
+  gap: 18rpx;
+  margin-left: 33rpx;
+  color: #999;
+  font-size: 22rpx;
+}
+
+.connector-line {
+  height: 52rpx;
+  border-left: 2rpx dashed #c7d0dc;
+}
+
+.notice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  margin-top: 32rpx;
+  padding: 24rpx;
+  color: #806116;
+  font-size: 23rpx;
+  line-height: 1.6;
+}
+
+.notice-card t-icon {
+  flex-shrink: 0;
+  margin-top: 2rpx;
+}

@@ -1,0 +1,163 @@
+<!-- 使用帮助页面 -->
+<view class="help-container">
+  <!-- 页面头部 -->
+  <t-navbar
+    title="使用帮助"
+    left-arrow
+    bind:left-click="goBack"
+    background="#ffffff"
+    color="#333333"
+  />
+
+  <!-- 帮助内容 -->
+  <view class="help-content">
+    <t-collapse defaultValue="{{[0]}}">
+      <!-- 基本操作 -->
+      <t-collapse-panel header="基本操作" value="{{0}}">
+        <view class="help-section">
+          <view class="help-item">
+            <view class="help-title">登录账号</view>
+            <view class="help-text">使用已录入的手机号或学工号登录。批量导入的账号没有统一密码，需管理员逐人重置并告知临时密码。首次使用临时密码登录时，必须在登录页修改密码后才能进入系统。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">导航栏使用</view>
+            <view class="help-text">底部导航栏可快速切换不同功能模块，包括首页、管理和我的。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">返回上一页</view>
+            <view class="help-text">点击页面左上角的返回箭头可返回上一页面。</view>
+          </view>
+        </view>
+      </t-collapse-panel>
+      
+      <!-- 寝室管理 -->
+      <t-collapse-panel header="寝室管理" value="{{1}}">
+        <view class="help-section">
+          <view class="help-item">
+            <view class="help-title">查看寝室列表</view>
+            <view class="help-text">在寝室列表页面可查看所有寝室信息，包括寝室号、入住学生、寝室标记、违规/警告情况等信息。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">筛选寝室</view>
+            <view class="help-text">点击筛选按钮，可按楼栋、楼层和状态筛选寝室，便于快速找到目标寝室。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">寝室详情</view>
+            <view class="help-text">点击寝室卡片可查看对应寝室详细信息，包括入住学生、检查记录等。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">寝室标签管理</view>
+            <view class="help-text">点击"添加"或"编辑"按钮可为寝室添加或移除标签，如"党员寝室"、"学生干部寝室"等。</view>
+          </view>
+        </view>
+      </t-collapse-panel>
+      
+      <!-- 检查管理 -->
+      <t-collapse-panel header="检查管理" value="{{2}}">
+        <view class="help-section">
+          <view class="help-item">
+            <view class="help-title">创建检查任务</view>
+            <view class="help-text">在检查管理页面，点击"新建检查"按钮，填写要检查的寝室号则立即创建新的检查任务。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">执行检查</view>
+            <view class="help-text">进入检查执行页面，如果发现问题则记录标记，且。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">查看检查详情</view>
+            <view class="help-text">检查完成后，系统会自动生成检查详情页面，可查看寝室历史检查问题等信息，且可以直接分享。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">整改跟踪</view>
+            <view class="help-text">对于检查中发现的问题，可设置整改要求，并跟踪整改进度。</view>
+          </view>
+        </view>
+      </t-collapse-panel>
+      
+      <!-- 统计分析 -->
+      <t-collapse-panel header="统计分析" value="{{3}}">
+        <view class="help-section">
+          <view class="help-item">
+            <view class="help-title">寝室状态统计</view>
+            <view class="help-text">在统计分析页面可查看各寝室的查寝频次（按星期），待整改的寝室的统计等数据。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">问题类型分析</view>
+            <view class="help-text">系统会自动统计红色违规或黄色预警问题的出现频率，以扇形图展示，帮助辅导员发现普遍存在的问题。</view>
+          </view>
+          
+        </view>
+      </t-collapse-panel>
+      
+      <!-- 学生管理 -->
+      <t-collapse-panel header="学生管理" value="{{4}}">
+        <view class="help-section">
+          <view class="help-item">
+            <view class="help-title">查看学生信息</view>
+            <view class="help-text">在学生管理页面可查看所有学生的基本信息、所在寝室、联系方式等。</view>
+          </view>
+
+          <view class="help-item">
+            <view class="help-title">直接跳转寝室</view>
+            <view class="help-text">在学生详情弹窗中，支持直接跳转到该学生对应的寝室详情页面查看寝室情况。</view>
+          </view>
+
+          <view class="help-item">
+            <view class="help-title">学生身份标记</view>
+            <view class="help-text">除了基础的本科生、研究生等身份情况，还支持学生干部、党员的标记。</view>
+          </view>
+        </view>
+      </t-collapse-panel>
+      
+      <!-- 系统设置 -->
+      <t-collapse-panel header="系统设置" value="{{5}}">
+        <view class="help-section">
+          <view class="help-item">
+            <view class="help-title">个人信息设置</view>
+            <view class="help-text">在设置页面可修改教师端个人信息，如头像、姓名、学院、手机号、工号。修改密码后需要重新登录。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">专属服务群</view>
+            <view class="help-text">小程序保持更新中，如有任何使用中的问题可以进入服务群来进行沟通</view>
+          </view>
+        </view>
+      </t-collapse-panel>
+      
+      <!-- 常见问题 -->
+      <t-collapse-panel header="常见问题" value="{{6}}">
+        <view class="help-section">
+          <view class="help-item">
+            <view class="help-title">忘记密码怎么办？</view>
+            <view class="help-text">请联系管理员逐人重置。临时密码只显示一次，登录后必须立即修改。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">如何添加新寝室？</view>
+            <view class="help-text">寝室信息由老师下负责的学生而定。辅导员只能看见自己负责的学生所在的寝室，但是却可以查系统内的所有寝室。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">检查记录能否修改？</view>
+            <view class="help-text">检查提交后，原则上不能修改。如果存在问题标签则需要学生端提交整改记录。</view>
+          </view>
+          
+          <view class="help-item">
+            <view class="help-title">寝室调换问题</view>
+            <view class="help-text">如遇需要寝室调换的问题，请联系开发者。寝室调换的流程暂时还在开发中。</view>
+          </view>
+        </view>
+      </t-collapse-panel>
+    </t-collapse>
+  </view>
+  
+</view>

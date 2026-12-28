@@ -1,0 +1,10 @@
+{
+  "name": "submitRectificationReview",
+  "version": "1.0.0",
+  "description": "提交整改审核",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

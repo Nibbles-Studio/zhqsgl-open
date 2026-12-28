@@ -1,0 +1,10 @@
+{
+  "name": "saveSchoolConfig",
+  "version": "1.0.0",
+  "description": "由已改密管理员保存当前环境的学校配置",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

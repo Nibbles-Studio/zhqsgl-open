@@ -1,0 +1,280 @@
+<!-- 寝室详情页面 -->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="寝室详情"
+    left-arrow
+    bind:left-click="goBack"
+    background="#ffffff"
+    color="#333333"
+  />
+
+  <!-- 寝室基本信息卡片 -->
+  <view class="info-card">
+    <view class="dormitory-header">
+      <view class="dormitory-number">{{dormitory.number}}</view>
+      <t-tag
+        wx:if="{{dormitory.hasUnresolvedIssues}}"
+        theme="warning"
+        variant="light"
+        size="medium"
+        class="dormitory-status"
+      >
+        待整改
+      </t-tag>
+      <t-tag wx:else theme="success" variant="light" size="medium" class="dormitory-status">正常</t-tag>
+    </view>
+    
+    <view class="dormitory-location">
+      <t-icon name="location" size="32rpx" />
+      <text>{{dormitory.building || ''}}号楼 {{dormitory.floor || ''}}层</text>
+    </view>
+    
+    <view class="dormitory-capacity">
+      <t-icon name="user-circle" size="32rpx" />
+      <text>容量: {{dormitory.occupied || 0}}/{{dormitory.capacity || 4}}</text>
+    </view>
+
+    <view class="dormitory-counselor">
+      <t-icon name="user" size="32rpx" />
+      <text>辅导员: {{dormitory.counselor || '未分配'}}</text>
+    </view>
+
+    <!-- 寝室标签 -->
+    <view class="dormitory-tags" wx:if="{{dormitory.dormitoryTags && dormitory.dormitoryTags.length > 0}}">
+      <t-icon name="tag" size="32rpx" />
+      <view class="tags-container">
+        <t-tag
+          wx:for="{{dormitory.dormitoryTags}}"
+          wx:for-item="tag"
+          wx:key="name"
+          size="small"
+          theme="{{tag.name === '党员寝室' ? 'success' : tag.name === '学生干部寝室' ? 'primary' : tag.name === '存在吸烟行为' ? 'danger' : tag.name === '存在用电隐患' ? 'warning' : tag.name === '存在消防隐患' ? 'danger' : 'default'}}"
+          variant="light"
+          class="dormitory-tag"
+        >
+          {{tag.name}}
+        </t-tag>
+      </view>
+    </view>
+    
+  </view>
+
+  <!-- 成员信息 -->
+  <view class="main-section-title">成员信息</view>
+  <view class="members-card">
+    <t-empty
+      wx:if="{{!dormitory.members || dormitory.members.length === 0}}"
+      icon="info-circle-filled"
+      description="暂无成员信息"
+    />
+    <t-cell-group wx:else>
+      <t-cell
+        wx:for="{{dormitory.members}}"
+        wx:key="id"
+        title="{{item.name || '未知姓名'}}"
+        description="{{item.studentId || ''}} | {{item.className || item.class || '未知班级'}}"
+        hover
+        arrow
+        bind:click="viewStudentDetail"
+        data-student="{{item}}"
+      >
+        
+        <view slot="note" class="member-note">
+          <t-tag wx:if="{{item.isLeader}}" size="small" theme="danger" variant="light">
+            寝室长
+          </t-tag>
+          <t-tag wx:if="{{item.isPartyMember}}" size="small" theme="success" variant="light">
+            党员
+          </t-tag>
+          <t-tag wx:if="{{item.isCadre}}" size="small" theme="primary" variant="light">
+            学生干部
+          </t-tag>
+          <t-tag wx:if="{{item.isZlx}}" size="small" theme="warning" variant="light">
+            自理会干部
+          </t-tag>
+        </view>
+      </t-cell>
+    </t-cell-group>
+  </view>
+
+  <!-- 历史查寝记录 -->
+  <view class="main-section-title">历史查寝记录</view>
+  <view class="inspection-records">
+    <t-empty
+      wx:if="{{inspectionRecords.length === 0}}"
+      icon="info-circle-filled"
+      description="暂无查寝记录"
+    />
+    
+    <view wx:else class="inspection-list">
+      <view 
+        class="inspection-card" 
+        wx:for="{{inspectionRecords}}" 
+        wx:key="id"
+        bind:tap="viewInspectionDetail"
+        data-record="{{item}}"
+      >
+        <view class="card-header">
+          <view class="inspection-title">{{item.date}}</view>
+          <!-- 移除检查分数展示 -->
+        </view>
+        
+        <view class="card-content">
+          <view class="inspection-meta">
+            <view class="meta-item">
+              <t-icon name="time" size="32rpx" />
+              <text>{{item.type === 'import' ? '超管导入' : item.type === 'routine' ? '日常检查' : item.type === 'special' ? '专项检查' : '辅导员检查'}}</text>
+            </view>
+            <view class="meta-item">
+              <t-icon name="user" size="32rpx" />
+              <text>{{item.inspector}}</text>
+            </view>
+          </view>
+          
+          <view class="inspection-status">
+            <t-tag 
+              theme="{{item.resultColor}}" 
+              variant="light"
+              size="medium"
+            >
+              {{item.result}}
+            </t-tag>
+          </view>
+        </view>
+        
+        <view class="card-footer" wx:if="{{item.problems && item.problems.length > 0}}">
+          <view class="issue-tags">
+            <t-tag 
+              wx:for="{{item.problems}}" 
+              wx:for-item="problem" 
+              wx:key="index"
+              theme="{{problem.severity === 'warning' ? 'warning' : 'danger'}}" 
+              variant="light" 
+              size="small"
+              class="issue-tag"
+            >
+              {{problem.name || problem}}
+            </t-tag>
+          </view>
+          <t-icon name="chevron-right" size="40rpx" color="#BBBBBB" />
+        </view>
+        <view class="card-footer" wx:else>
+          <view class="issue-tags">
+            <t-tag 
+              theme="success" 
+              variant="light" 
+              size="small"
+              class="issue-tag no-issues-tag"
+            >
+              没有问题
+            </t-tag>
+          </view>
+          <t-icon name="chevron-right" size="40rpx" color="#BBBBBB" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户详情弹窗 -->
+  <t-popup
+    visible="{{userDetailVisible}}"
+    placement="bottom"
+    bind:visible-change="onUserDetailVisibleChange"
+  >
+    <view class="user-detail-popup">
+      <!-- 弹窗头部 -->
+      <view class="popup-header">
+        <view class="header-content">
+          <view class="user-avatar-section">
+            <view class="user-avatar">
+              <t-icon name="user" size="60rpx" color="#ffffff" />
+            </view>
+            <view class="user-title">
+              <text class="user-name">{{selectedUser.name}}</text>
+            </view>
+          </view>
+          <t-icon name="close" size="48rpx" color="#999" bind:tap="closeUserDetail" />
+        </view>
+      </view>
+      
+      <view class="user-detail-content" wx:if="{{selectedUser}}">
+        <!-- 基本信息 -->
+        <view class="info-section">
+          <view class="section-title">基本信息</view>
+          <view class="info-item">
+            <text class="info-label">姓名：</text>
+            <text class="info-value">{{selectedUser.name || '未设置'}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">手机号：</text>
+            <text class="info-value">{{selectedUser.phone || '未设置'}}</text>
+          </view>
+          <view class="info-item" wx:if="{{selectedUser.college}}">
+            <text class="info-label">学院：</text>
+            <text class="info-value">{{selectedUser.college}}</text>
+          </view>
+          <view class="info-item" wx:if="{{selectedUser.gender}}">
+            <text class="info-label">性别：</text>
+            <text class="info-value">{{selectedUser.gender}}</text>
+          </view>
+          <!-- 学生特有信息 -->
+          <view class="info-item" wx:if="{{selectedUser.role === 'student' && selectedUser.studentId}}">
+            <text class="info-label">学号：</text>
+            <text class="info-value">{{selectedUser.studentId}}</text>
+          </view>
+          <view class="info-item" wx:if="{{selectedUser.role === 'student' && selectedUser.className}}">
+            <text class="info-label">班级：</text>
+            <text class="info-value">{{selectedUser.className}}</text>
+          </view>
+          <view class="info-item" wx:if="{{selectedUser.role === 'student' && selectedUser.dormitoryNumber}}">
+            <text class="info-label">寝室号：</text>
+            <text class="info-value">{{selectedUser.dormitoryNumber}}</text>
+          </view>
+          <view class="info-item" wx:if="{{selectedUser.role === 'student' && selectedUser.enrollmentYear}}">
+            <text class="info-label">入学年份：</text>
+            <text class="info-value">{{selectedUser.enrollmentYear}}</text>
+          </view>
+        </view>
+
+
+        <!-- 教师信息 -->
+        <view class="info-section" wx:if="{{selectedUser.role === 'teacher'}}">
+          <view class="section-title">教师信息</view>
+          <view class="info-item" wx:if="{{selectedUser.teacherId}}">
+            <text class="info-label">工号：</text>
+            <text class="info-value">{{selectedUser.teacherId}}</text>
+          </view>
+          <view class="info-item" wx:if="{{selectedUser.classes}}">
+            <text class="info-label">负责班级：</text>
+            <text class="info-value">{{selectedUser.classes}}</text>
+          </view>
+        </view>
+
+        <!-- 负责辅导员 -->
+        <view class="info-section" wx:if="{{selectedUser.role === 'student' && (selectedUser.teacherName || dormitory.counselor)}}">
+          <view class="section-title">辅导员信息</view>
+          <view class="info-item">
+            <text class="info-label">辅导员：</text>
+            <text class="info-value">{{selectedUser.teacherName || dormitory.counselor || '未分配'}}</text>
+          </view>
+        </view>
+
+        <!-- 特殊身份 -->
+        <view class="info-section" wx:if="{{selectedUser.isPartyMember || selectedUser.isCadre || selectedUser.isLeader || selectedUser.isZlx}}">
+          <view class="section-title">特殊身份</view>
+          <view class="info-item">
+            <text class="info-label">身份：</text>
+            <text class="info-value">
+              <text wx:if="{{selectedUser.isLeader}}">寝室长</text>
+              <text wx:if="{{selectedUser.isPartyMember}}">党员</text>
+              <text wx:if="{{selectedUser.isCadre}}">学生干部</text>
+              <text wx:if="{{selectedUser.isZlx}}">自理会干部</text>
+            </text>
+          </view>
+        </view>
+
+      </view>
+    </view>
+  </t-popup>
+</view>

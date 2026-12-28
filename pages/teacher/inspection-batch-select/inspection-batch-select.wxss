@@ -1,0 +1,286 @@
+/* 批量选择寝室页面样式 */
+.container {
+  padding: 0 0 120rpx 0;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 页面头部 */
+.header {
+  background: linear-gradient(135deg, #1976d2, #42a5f5);
+  padding: 40rpx 32rpx;
+  color: white;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+/* 搜索栏 */
+.search-section {
+  padding: 24rpx 32rpx;
+  background: white;
+  border-bottom: 1rpx solid #eee;
+}
+
+/* 筛选条件 */
+.filter-section {
+  display: flex;
+  background: white;
+  padding: 24rpx 32rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  margin-right: 48rpx;
+}
+
+.filter-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-right: 16rpx;
+}
+
+.filter-value {
+  font-size: 28rpx;
+  color: #1976d2;
+}
+
+/* 全选按钮 */
+.select-all-section {
+  padding: 24rpx 32rpx;
+  background: white;
+  border-bottom: 1rpx solid #eee;
+}
+
+/* 寝室列表 */
+.dormitory-list {
+  margin: 16rpx 32rpx;
+}
+
+/* 寝室卡片 */
+.dormitory-card {
+  position: relative;
+  background: white;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  border: 2rpx solid #f0f0f0;
+  opacity: 0.8;
+}
+
+.dormitory-card:hover {
+  opacity: 1;
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.dormitory-card--active {
+  border-color: #1976d2;
+  background-color: #e3f2fd;
+  box-shadow: 0 8rpx 24rpx rgba(25, 118, 210, 0.15);
+  transform: scale(1.02);
+  transition: all 0.3s ease;
+  opacity: 1 !important;
+}
+
+.dormitory-card--active .dormitory-number {
+  color: #1976d2;
+  font-weight: 700;
+}
+
+.dormitory-card--active .dormitory-occupancy {
+  color: #1976d2;
+  font-weight: 600;
+}
+
+.dormitory-card__icon {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  color: #1976d2;
+  font-size: 36rpx;
+}
+
+.dormitory-card__content {
+  width: 100%;
+}
+
+/* 寝室头部 */
+.dormitory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.dormitory-number {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.dormitory-meta {
+  display: flex;
+  align-items: center;
+}
+
+.dormitory-occupancy {
+  font-size: 24rpx;
+  color: #666;
+  background-color: #f0f0f0;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+/* 学生信息 */
+.dormitory-students {
+  margin-bottom: 24rpx;
+}
+
+.dormitory-students .label {
+  font-size: 28rpx;
+  color: #666;
+  margin-right: 16rpx;
+}
+
+.dormitory-students .value {
+  font-size: 28rpx;
+  color: #333;
+}
+
+/* 标签 */
+.dormitory-tags {
+  display: flex;
+  align-items: flex-start;
+}
+
+.dormitory-tags .label {
+  font-size: 28rpx;
+  color: #666;
+  margin-right: 16rpx;
+  line-height: 40rpx;
+}
+
+.tags-container {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.dormitory-tag {
+  margin: 0;
+}
+
+/* 底部操作栏 */
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 24rpx 32rpx;
+  box-shadow: 0 -4rpx 12rpx rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.selected-count {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 16rpx;
+}
+
+.action-buttons .t-button {
+  min-width: 160rpx;
+}
+
+/* 空状态和加载状态 */
+.t-empty, .t-loading {
+  margin: 80rpx 0;
+}
+
+/* 响应式适配 */
+@media (max-width: 750rpx) {
+  .header {
+    padding: 32rpx 24rpx;
+  }
+  
+  .title {
+    font-size: 40rpx;
+  }
+  
+  .filter-section {
+    padding: 16rpx 24rpx;
+  }
+  
+  .filter-item {
+    margin-right: 24rpx;
+  }
+  
+  .dormitory-list {
+    margin: 16rpx 16rpx;
+  }
+  
+  .dormitory-card {
+    padding: 24rpx;
+    margin-bottom: 16rpx;
+  }
+  
+  .footer {
+    padding: 16rpx 24rpx;
+  }
+  
+  .dormitory-header {
+    margin-bottom: 16rpx;
+  }
+  
+  .dormitory-students {
+    margin-bottom: 16rpx;
+  }
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+  min-height: 200rpx;
+}
+
+/* 加载更多按钮 */
+.load-more {
+  padding: 32rpx 24rpx;
+  text-align: center;
+  background: transparent;
+  margin: 0;
+  border-top: 2rpx solid #f0f0f0;
+}
+
+.loading-container .t-loading {
+  margin: 0;
+}
+
+.loading-container .t-loading__text {
+  color: #666666;
+  font-size: 28rpx;
+  margin-top: 16rpx;
+}

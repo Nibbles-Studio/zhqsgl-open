@@ -1,0 +1,14 @@
+{
+  "name": "getTeacherInspections",
+  "version": "1.0.0",
+  "description": "获取辅导员的寝室检查数据",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

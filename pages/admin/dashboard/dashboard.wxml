@@ -1,0 +1,160 @@
+<!-- 管理端 - 仪表盘 - TDesign规范版 -->
+<view class="dashboard-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="管理总端"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-info">
+      <view class="user-icon-wrapper">
+        <t-icon name="user" size="48rpx" color="#ffffff" />
+      </view>
+      <view class="user-details">
+        <view class="user-name">{{userInfo.realName || userInfo.name || '管理员'}}</view>
+        <view class="user-role">管理员</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 学校配置状态。未配置时提示，已配置后仍可进入编辑，不挡住原有操作。 -->
+  <view class="setup-banner setup-banner-{{schoolSetup.state}}" wx:if="{{schoolSetup.state == 'unconfigured' || schoolSetup.state == 'configured' || schoolSetup.state == 'error'}}">
+    <view class="setup-banner-title">{{schoolSetup.title}}</view>
+    <view class="setup-banner-desc">{{schoolSetup.message}}</view>
+    <view class="setup-banner-actions">
+      <t-button
+        wx:if="{{schoolSetup.state == 'error'}}"
+        theme="default"
+        size="small"
+        bind:tap="retrySchoolSetup"
+      >重新加载</t-button>
+      <t-button
+        theme="primary"
+        size="small"
+        bind:tap="navigateToSettings"
+      >{{schoolSetup.actionText}}</t-button>
+    </view>
+  </view>
+
+  <!-- 数据概览 -->
+  <view class="overview-section">
+    <view class="section-header">
+      <view class="section-title">数据概览</view>
+    </view>
+    <view class="overview-container">
+      <view class="overview-grid">
+        
+
+        <!-- 检查总数（查寝记录总数） -->
+        <view class="metric-card">
+          <view class="icon-circle inspect">
+            <t-icon name="search" size="40rpx" />
+          </view>
+          <view class="metric-info">
+            <view class="metric-number">{{coreInspections || 0}}</view>
+            <view class="metric-label">检查</view>
+          </view>
+        </view>
+        
+        <!-- 寝室总数（参考教师端样式） -->
+        <view class="metric-card">
+          <view class="icon-circle dorms">
+            <t-icon name="home" size="40rpx" />
+          </view>
+          <view class="metric-info">
+            <view class="metric-number">{{systemStats.totalDormitories || 0}}</view>
+            <view class="metric-label">管辖寝室</view>
+          </view>
+        </view>
+
+        <!-- 学生总数（参考教师端样式） -->
+        <view class="metric-card">
+          <view class="icon-circle users">
+            <t-icon name="user-talk" size="40rpx" />
+          </view>
+          <view class="metric-info">
+            <view class="metric-number">{{systemStats.totalStudents || 0}}</view>
+            <view class="metric-label">学生总数</view>
+          </view>
+        </view>
+
+        
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="quick-actions-section">
+    <view class="section-header">
+      <view class="section-title">快捷操作</view>
+    </view>
+    <view class="quick-actions-container">
+      <view class="quick-actions">
+        <view class="secondary-actions">
+          <view class="action-grid">
+
+            <view class="action-item" bind:tap="navigateToUserManagement">
+              <view class="action-icon">
+                <t-icon name="user-circle" size="48rpx" color="#ffffff" />
+              </view>
+              <view class="action-text">账户管理</view>
+            </view>
+            
+            <view class="action-item" bind:tap="navigateToBatchUpdate">
+              <view class="action-icon">
+                <t-icon name="upload" size="48rpx" color="#ffffff" />
+              </view>
+              <view class="action-text">批量更新</view>
+            </view>
+
+            <view class="action-item" bind:tap="navigateToExportRecords">
+              <view class="action-icon">
+                <t-icon name="download" size="48rpx" color="#ffffff" />
+              </view>
+              <view class="action-text">批量导出</view>
+            </view>
+
+            <view class="action-item" bind:tap="navigateToDormitoryTags">
+              <view class="action-icon">
+                <t-icon name="flag" size="48rpx" color="#ffffff" />
+              </view>
+              <view class="action-text">寝室标记</view>
+            </view>
+
+            <view class="action-item" bind:tap="navigateToAssignInspection">
+              <view class="action-icon">
+                <t-icon name="task" size="48rpx" color="#ffffff" />
+              </view>
+              <view class="action-text">查寝任务</view>
+            </view>
+
+            <view class="action-item" bind:tap="navigateToSemesterReset">
+              <view class="new-badge">新</view>
+              <view class="action-icon">
+                <t-icon name="calendar" size="48rpx" color="#ffffff" />
+              </view>
+              <view class="action-text">学期更新</view>
+            </view>
+
+            <view class="action-item" bind:tap="navigateToSettings">
+              <view class="action-icon">
+                <t-icon name="setting" size="48rpx" color="#ffffff" />
+              </view>
+              <view class="action-text">学校配置</view>
+            </view>
+            
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部安全区域 -->
+  <view class="footer-safe-area"></view>
+</view>
+
+<!-- 底部导航栏 -->
+<admin-tabbar current="dashboard" />

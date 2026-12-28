@@ -1,0 +1,88 @@
+# 可信的最小测试流程：push 与 pull_request，只读权限。
+# 不传入私有凭据，不推送，不访问微信云。
+# 本地测试会直接调用 bash 和 lsof。ubuntu-24.04 镜像带有 bash，已安装软件列表中没有 lsof。
+# macos-15 自带这两样，因此固定这个 runner，不用会漂移的 ubuntu-latest 或 macos-latest。
+# actions/checkout v7.0.1 与 actions/setup-node v7.2.0 固定到发布提交。
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  node-test:
+    name: node-24
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+          lfs: false
+          submodules: false
+
+      - name: Require bash and lsof
+        run: |
+          command -v bash >/dev/null
+          command -v lsof >/dev/null
+          bash -n "./启动本地小程序.command"
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          check-latest: false
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Check cloud function guards
+        run: node scripts/prepare-cloud.js --check
+
+      - name: Database dry-run
+        run: |
+          env \
+            -u STURGEON_ADMIN_NAME \
+            -u STURGEON_ADMIN_PHONE \
+            -u STURGEON_ADMIN_PASSWORD \
+            -u STURGEON_DEMO_PASSWORD \
+            -u STURGEON_ENABLE_DEMO_SEED \
+            -u STURGEON_ENV_KIND \
+            -u TENCENTCLOUD_SECRETID \
+            -u TENCENTCLOUD_SECRETKEY \
+            -u TCB_ENV_ID \
+            -u CLOUDBASE_ENV_ID \
+            node database/init.js --dry-run
+
+      - name: Test
+        run: |
+          env \
+            -u STURGEON_ADMIN_NAME \
+            -u STURGEON_ADMIN_PHONE \
+            -u STURGEON_ADMIN_PASSWORD \
+            -u STURGEON_DEMO_PASSWORD \
+            -u STURGEON_ENABLE_DEMO_SEED \
+            -u STURGEON_ENV_KIND \
+            -u TENCENTCLOUD_SECRETID \
+            -u TENCENTCLOUD_SECRETKEY \
+            -u TCB_ENV_ID \
+            -u CLOUDBASE_ENV_ID \
+            npm test
+
+      - name: Release privacy check
+        run: env -u STURGEON_PRIVACY_DENYLIST node scripts/check-release-privacy.js --inventory git

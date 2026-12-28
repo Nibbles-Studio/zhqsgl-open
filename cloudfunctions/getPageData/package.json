@@ -1,0 +1,10 @@
+{
+  "name": "getPageData",
+  "version": "1.0.0",
+  "description": "按命名动作返回页面数据，不提供通用数据库查询",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

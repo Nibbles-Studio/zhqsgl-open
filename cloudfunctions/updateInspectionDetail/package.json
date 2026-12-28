@@ -1,0 +1,15 @@
+{
+  "name": "updateInspectionDetail",
+  "version": "1.0.0",
+  "description": "更新检查记录详情（照片和总体备注）",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "t-navbar": "tdesign-miniprogram/navbar/navbar",
+    "teacher-tabbar": "../tabbar/tabbar"
+  },
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": false
+}

@@ -1,0 +1,14 @@
+{
+  "name": "changeStudentTeacher",
+  "version": "1.0.0",
+  "description": "更换学生导员",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

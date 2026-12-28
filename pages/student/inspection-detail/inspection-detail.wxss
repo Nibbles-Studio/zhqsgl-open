@@ -1,0 +1,492 @@
+/* 学生端检查详情页面样式 */
+.inspection-detail-container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-bottom: 120rpx;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400rpx;
+}
+
+.detail-content {
+  padding: 20rpx;
+}
+
+.section {
+  margin-bottom: 30rpx;
+}
+
+.section .t-cell-group {
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.section-header {
+  padding: 20rpx 0 10rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 检查结果卡片样式 */
+.result-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 40rpx;
+  text-align: center;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.result-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.result-text {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.result-desc {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.4;
+}
+
+.issues-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+/* 问题列表样式 */
+.issues-list {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+/* TDesign照片网格样式（查看照片） */
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16rpx;
+  padding: 20rpx;
+  background: #fff;
+  border-radius: 16rpx;
+}
+
+.photo-item {
+  position: relative;
+  width: 100%;
+  padding-bottom: 100%; /* 1:1 正方形 */
+  background: #f5f5f5;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.photo-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 备注内容样式 */
+.notes-content {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: #333;
+}
+
+/* 整改状态相关样式 */
+.rectification-actions {
+  margin-top: 24rpx;
+}
+
+.submit-rectification {
+  display: flex;
+  align-items: center;
+  padding: 32rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.1);
+  border: 2rpx solid #ff9800;
+}
+
+.submit-icon {
+  margin-right: 24rpx;
+}
+
+.submit-content {
+  flex: 1;
+}
+
+.submit-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.submit-desc {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.submitted-rectification {
+  margin-top: 24rpx;
+}
+
+/* 整改信息卡片 */
+.rectification-card {
+  background: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.1);
+  margin-bottom: 24rpx;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  background: linear-gradient(135deg, #fff8e1 0%, #fff3c4 100%);
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-left: 12rpx;
+}
+
+.rectification-info {
+  padding: 32rpx;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 24rpx;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.info-label text {
+  font-size: 26rpx;
+  color: #666;
+  margin-left: 8rpx;
+}
+
+.info-value {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.5;
+}
+
+.description-text {
+  background: #f8f9fa;
+  padding: 16rpx;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #ff9800;
+}
+
+/* 整改照片 */
+.rectification-photos {
+  background: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.1);
+  margin-bottom: 24rpx;
+  overflow: hidden;
+}
+
+.photos-header {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  background: linear-gradient(135deg, #fff8e1 0%, #fff3c4 100%);
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.photos-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-left: 12rpx;
+}
+
+.photos-count {
+  font-size: 24rpx;
+  color: #999;
+  margin-left: 8rpx;
+}
+
+.review-result {
+  background: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  background: linear-gradient(135deg, #f6ffed 0%, #d9f7be 100%);
+  border-bottom: 1rpx solid #b7eb8f;
+}
+
+.review-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #00a870;
+  margin-left: 12rpx;
+}
+
+.review-info {
+  padding: 24rpx 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.review-label {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.review-label text {
+  font-size: 26rpx;
+  color: #00a870;
+  margin-left: 8rpx;
+}
+
+.review-notes {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.5;
+  background: #f6ffed;
+  padding: 16rpx;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #00a870;
+}
+
+.review-time {
+  padding: 24rpx 32rpx;
+}
+
+.review-time-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 底部安全区域 */
+.footer-safe-area {
+  height: 120rpx;
+}
+
+/* 提交整改弹窗样式 */
+.rectification-popup {
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 32rpx 24rpx 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.popup-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.popup-content {
+  flex: 1;
+  padding: 32rpx;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  min-height: 0; /* 确保flex布局下scroll-view能正确计算高度，iOS兼容性更好 */
+  /* iOS 兼容性优化 */
+  -webkit-overflow-scrolling: touch;
+}
+
+.form-section {
+  margin-bottom: 40rpx;
+}
+
+.form-label {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.description-textarea {
+  background: #f8f8f8;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  min-height: 200rpx;
+}
+
+.char-count {
+  text-align: right;
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+/* 学生信息网格 */
+.student-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  padding: 24rpx 32rpx 32rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.student-card {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 24rpx;
+  background: #f8f9fa;
+  border-radius: 24rpx;
+  font-size: 28rpx;
+  color: #333;
+  flex-grow: 1;
+  max-width: calc(50% - 16rpx);
+  min-width: 200rpx;
+  box-sizing: border-box;
+  word-break: break-all;
+}
+
+/* 图片上传提示 */
+.photo-upload-tip {
+  margin-bottom: 16rpx;
+  padding: 12rpx 16rpx;
+  background-color: #fff2f0;
+  border: 1rpx solid #ffccc7;
+  border-radius: 8rpx;
+  text-align: center;
+}
+
+.tip-text {
+  color: #ff4d4f;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+/* 整改照片上传区域 */
+.photos-upload {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+}
+
+/* TDesign Upload组件样式调整 */
+.form-section t-upload {
+  width: 100%;
+}
+
+.upload-tip {
+  font-size: 24rpx;
+  color: #999;
+  text-align: center;
+  margin-top: 8rpx;
+}
+
+/* 照片预览遮罩（查看已提交照片时使用） */
+.photo-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.photo-item:active .photo-overlay {
+  opacity: 1;
+}
+
+.popup-footer {
+  display: flex;
+  gap: 24rpx;
+  padding: 24rpx 32rpx 32rpx 32rpx;
+  border-top: 1rpx solid #f0f0f0;
+  background: #fff;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cancel-btn {
+  flex: 1;
+}
+
+.submit-btn {
+  flex: 1;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .student-grid {
+    padding: 24rpx 16rpx 32rpx;
+  }
+  
+  .student-card {
+    max-width: 100%;
+  }
+}

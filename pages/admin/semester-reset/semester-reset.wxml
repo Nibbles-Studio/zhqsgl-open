@@ -1,0 +1,66 @@
+<view class="page">
+  <t-navbar title="查寝数据清理" left-arrow bind:go-back="goBack" background="#0052d9" color="#ffffff" />
+
+  <view class="intro-card">
+    <view class="intro-title">上一学年数据清理</view>
+    <view class="intro-description">按所选日期范围清理查寝任务、查寝结果、整改记录和问题记录。范围内记录关联的云存储图片也会一并删除。</view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-title">清理时间范围</view>
+    <view class="date-row">
+      <view class="date-item">
+        <text class="date-label">开始日期</text>
+        <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+          <view class="date-value">{{startDate}}</view>
+        </picker>
+      </view>
+      <text class="date-separator">至</text>
+      <view class="date-item">
+        <text class="date-label">结束日期</text>
+        <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+          <view class="date-value">{{endDate}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="hint">默认范围为上一学年（9 月 1 日至次年 8 月 31 日），可按实际校历调整。</view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-title">将清理的数据</view>
+    <view class="data-row"><text>查寝任务（所选日期内）</text><text>{{preview.counts.inspection_stu || 0}} 条</text></view>
+    <view class="data-row"><text>查寝结果（所选日期内）</text><text>{{preview.counts.inspections || 0}} 条</text></view>
+    <view class="data-row"><text>整改记录（所选日期内）</text><text>{{preview.counts.rectifications || 0}} 条</text></view>
+    <view class="data-row"><text>问题记录（所选日期内）</text><text>{{preview.counts.problems || 0}} 条</text></view>
+    <view class="data-row"><text>记录关联图片</text><text>清理时同步删除</text></view>
+    <view class="hint" wx:if="{{!previewReady}}">先点击“预览待清理数据”获取实际数量。预览不会删除任何内容。</view>
+    <view class="hint" wx:if="{{previewReady}}">云存储图片会随记录分批删除；外部链接不属于云存储文件，无法通过云存储接口删除。</view>
+  </view>
+
+  <view class="progress-card" wx:if="{{isDeleting}}">
+    <view class="section-title">正在清理，请勿关闭页面</view>
+    <t-progress percentage="{{progress}}" theme="primary" />
+    <view class="hint">{{progressText}}</view>
+  </view>
+
+  <view class="actions">
+    <t-button theme="default" size="large" block loading="{{isPreviewing}}" disabled="{{isDeleting}}" bind:tap="previewData">预览待清理数据</t-button>
+    <t-button theme="danger" size="large" block loading="{{isDeleting}}" disabled="{{!previewReady || isPreviewing || isDeleting}}" bind:tap="showConfirmDialog">清理学期数据</t-button>
+  </view>
+
+  <t-dialog
+    visible="{{confirmVisible}}"
+    title="确认清理学期数据"
+    confirm-btn="确认清理"
+    cancel-btn="返回检查"
+    bind:confirm="executeCleanup"
+    bind:cancel="closeConfirmDialog"
+  >
+    <view slot="content" class="confirm-content">
+      <view class="confirm-summary">此操作不可恢复。清理期间请暂停查寝、整改和问题提交，并确认已完成备份。</view>
+      <view class="confirm-summary">所选日期范围内：任务 {{preview.counts.inspection_stu || 0}} 条，查寝 {{preview.counts.inspections || 0}} 条，整改 {{preview.counts.rectifications || 0}} 条，问题 {{preview.counts.problems || 0}} 条。记录关联的云存储图片也会同步删除。</view>
+      <view class="confirm-hint">输入“删除学期数据”以继续</view>
+      <t-input value="{{confirmText}}" placeholder="删除学期数据" bind:change="onConfirmTextChange" />
+    </view>
+  </t-dialog>
+</view>

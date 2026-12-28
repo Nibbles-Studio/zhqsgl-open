@@ -1,0 +1,289 @@
+<!-- 学生端检查情况页面 -->
+<view class="inspection-container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="header-content">
+      <view class="user-info">
+        <view class="dormitory-number">{{userInfo.dormitoryNumber || '未指定'}}</view>
+        <view class="user-name">{{userInfo.name || '未指定'}}</view>
+      </view>
+      <view class="header-actions">
+        <t-button theme="default" size="small" bind:tap="goToRectificationHistory">
+          <t-icon name="time" size="32rpx" />
+          <text>整改记录</text>
+        </t-button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计面板 -->
+  <view class="stats-panel">
+    <view class="stat-item">
+      <view class="stat-number">{{statistics.totalInspections}}</view>
+      <view class="stat-label">总检查次数</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-number">{{statistics.avgScore}}</view>
+      <view class="stat-label">平均分数</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-number">{{statistics.pendingRectifications}}</view>
+      <view class="stat-label">待整改</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-number">{{statistics.completedRectifications}}</view>
+      <view class="stat-label">已整改</view>
+    </view>
+  </view>
+
+  <!-- 标签页 -->
+  <view class="tabs">
+    <view class="tab-item {{currentTab === 'recent' ? 'active' : ''}}" bind:tap="switchTab" data-tab="recent">
+      最近检查
+    </view>
+    <view class="tab-item {{currentTab === 'rectification' ? 'active' : ''}}" bind:tap="switchTab" data-tab="rectification">
+      待整改 ({{rectificationList.length}})
+    </view>
+    <view class="tab-item {{currentTab === 'history' ? 'active' : ''}}" bind:tap="switchTab" data-tab="history">
+      历史记录
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <t-loading theme="dots" size="large" text="加载中..." />
+  </view>
+
+  <!-- 最近检查列表 -->
+  <scroll-view class="content-scroll" scroll-y wx:if="{{currentTab === 'recent' && !loading}}">
+    <view class="inspection-list" wx:if="{{recentInspections.length > 0}}">
+      <view class="inspection-card" wx:for="{{recentInspections}}" wx:key="id">
+        <view class="card-header">
+          <view class="inspection-info">
+            <view class="inspection-time">{{item.inspectionTime}}</view>
+            <view class="inspector">检查员：{{item.inspectorDisplay}}</view>
+          </view>
+          <view class="inspection-score {{item.scoreLevel}}">
+            <view class="score-value">{{item.totalScore}}</view>
+            <view class="score-unit">分</view>
+          </view>
+        </view>
+        
+        <view class="card-content">
+          <view class="score-level">
+            <t-tag theme="{{item.scoreLevel === 'excellent' ? 'success' : item.scoreLevel === 'good' ? 'primary' : 'warning'}}" size="small">
+              {{item.scoreLevelText}}
+            </t-tag>
+          </view>
+          
+          <!-- 问题列表 -->
+          <view class="issues-section" wx:if="{{item.issues.length > 0}}">
+            <view class="issues-title">发现问题：</view>
+            <view class="issues-list">
+              <t-tag 
+                wx:for="{{item.issues}}" 
+                wx:key="id" 
+                wx:for-item="issue"
+                theme="{{issue.severity === 'warning' ? 'warning' : 'danger'}}" 
+                size="small"
+              >
+                {{issue.name}}
+              </t-tag>
+            </view>
+          </view>
+          
+          <!-- 整改提醒 -->
+          <view class="rectification-notice" wx:if="{{item.needsRectification}}">
+            <t-icon name="error-circle" size="32rpx" />
+            <text>检查分数低于90分，需要在 {{item.rectificationDeadline}} 前完成整改</text>
+          </view>
+        </view>
+        
+        <view class="card-actions">
+          <t-button theme="default" size="small" bind:tap="viewInspectionDetail" data-inspection="{{item}}">
+            查看详情
+          </t-button>
+          <t-button 
+            wx:if="{{item.needsRectification}}" 
+            theme="primary" 
+            size="small" 
+            bind:tap="startRectification" 
+            data-rectification="{{item}}"
+          >
+            开始整改
+          </t-button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <t-empty wx:if="{{recentInspections.length === 0}}" 
+      icon="search" 
+      description="暂无检查记录"
+    />
+  </scroll-view>
+
+  <!-- 待整改列表 -->
+  <scroll-view class="content-scroll" scroll-y wx:if="{{currentTab === 'rectification' && !loading}}">
+    <view class="rectification-list" wx:if="{{rectificationList.length > 0}}">
+      <view class="rectification-card" wx:for="{{rectificationList}}" wx:key="id">
+        <view class="card-header">
+          <view class="rectification-info">
+            <view class="inspection-time">检查时间：{{item.inspectionTime}}</view>
+            <view class="inspector">检查员：{{item.inspectorDisplay}}</view>
+            <view class="deadline">整改截止：{{item.deadline}}</view>
+          </view>
+          <view class="rectification-status {{item.status}}">
+            {{item.statusText}}
+          </view>
+        </view>
+        
+        <view class="card-content">
+          <view class="inspection-score">
+            <text>检查得分：</text>
+            <text class="score">{{item.totalScore}}分</text>
+          </view>
+          
+          <view class="issues-section">
+            <view class="issues-title">需要整改的问题：</view>
+            <view class="issues-list">
+              <t-tag 
+                wx:for="{{item.issues}}" 
+                wx:key="index" 
+                wx:for-item="issue"
+                theme="{{issue.severity === 'warning' ? 'warning' : 'danger'}}" 
+                size="small"
+              >
+                {{issue}}
+              </t-tag>
+            </view>
+          </view>
+        </view>
+        
+        <view class="card-actions">
+          <t-button theme="default" size="small" bind:tap="viewRectificationDetail" data-rectification="{{item}}">
+            查看详情
+          </t-button>
+          <t-button 
+            wx:if="{{item.status === 'pending'}}" 
+            theme="primary" 
+            size="small" 
+            bind:tap="startRectification" 
+            data-rectification="{{item}}"
+          >
+            开始整改
+          </t-button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <t-empty wx:if="{{rectificationList.length === 0}}" 
+      icon="check-circle" 
+      description="暂无待整改项目"
+    />
+  </scroll-view>
+
+  <!-- 历史记录列表 -->
+  <scroll-view class="content-scroll" scroll-y wx:if="{{currentTab === 'history' && !loading}}">
+    <view class="history-list" wx:if="{{historyInspections.length > 0}}">
+      <view class="history-card" wx:for="{{historyInspections}}" wx:key="id">
+        <view class="card-header">
+          <view class="inspection-info">
+            <view class="inspection-time">{{item.inspectionTime}}</view>
+            <view class="inspector">检查员：{{item.inspectorDisplay}}</view>
+          </view>
+          <view class="inspection-score {{item.scoreLevel}}">
+            <view class="score-value">{{item.totalScore}}</view>
+            <view class="score-unit">分</view>
+          </view>
+        </view>
+        
+        <view class="card-content">
+          <view class="score-level">
+            <t-tag theme="{{item.scoreLevel === 'excellent' ? 'success' : item.scoreLevel === 'good' ? 'primary' : 'warning'}}" size="small">
+              {{item.scoreLevelText}}
+            </t-tag>
+          </view>
+          
+          <view class="issues-section" wx:if="{{item.issues.length > 0}}">
+            <view class="issues-title">发现问题：</view>
+            <view class="issues-list">
+              <t-tag 
+                wx:for="{{item.issues}}" 
+                wx:key="id" 
+                wx:for-item="issue"
+                theme="{{issue.severity === 'warning' ? 'warning' : 'danger'}}" 
+                size="small"
+              >
+                {{issue.name}}
+              </t-tag>
+            </view>
+          </view>
+        </view>
+        
+        <view class="card-actions">
+          <t-button theme="default" size="small" bind:tap="viewInspectionDetail" data-inspection="{{item}}">
+            查看详情
+          </t-button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <t-empty wx:if="{{historyInspections.length === 0}}" 
+      icon="time" 
+      description="暂无历史记录"
+    />
+  </scroll-view>
+
+  <!-- 整改弹窗 -->
+  <t-popup visible="{{showRectificationDialog}}" placement="bottom" bind:visible-change="cancelRectification">
+    <view class="rectification-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">整改说明</view>
+        <t-icon name="close" size="48rpx" bind:tap="cancelRectification" />
+      </view>
+      
+      <scroll-view class="dialog-content" scroll-y>
+        <!-- 整改说明 -->
+        <view class="form-section">
+          <view class="form-title">整改说明 <text class="required">*</text></view>
+          <t-textarea 
+            value="{{rectificationForm.description}}" 
+            placeholder="请详细描述整改措施和完成情况"
+            maxlength="500"
+            bind:change="onRectificationDescriptionChange"
+          />
+        </view>
+
+        <!-- 整改照片 -->
+        <view class="form-section">
+          <view class="form-title">整改照片 <text class="required">*</text></view>
+          <view class="photo-grid">
+            <view class="photo-item" wx:for="{{rectificationForm.photos}}" wx:key="index">
+              <image 
+                src="{{item.tempFilePath || item.url}}" 
+                mode="aspectFill"
+                data-index="{{index}}"
+                bind:tap="previewRectificationPhoto"
+              />
+              <view class="photo-delete" data-index="{{index}}" bind:tap="deleteRectificationPhoto">
+                <t-icon name="close" size="24rpx" />
+              </view>
+            </view>
+            <view class="photo-add" bind:tap="uploadRectificationPhoto" wx:if="{{rectificationForm.photos.length < 9}}">
+              <t-icon name="add" size="48rpx" />
+              <text>添加照片</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="dialog-footer">
+        <t-button theme="default" bind:tap="cancelRectification">取消</t-button>
+        <t-button theme="primary" bind:tap="submitRectification">提交整改</t-button>
+      </view>
+    </view>
+  </t-popup>
+</view>

@@ -1,0 +1,116 @@
+<!-- 学生个人中心页面 - TDesign规范版 -->
+<view class="profile-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="个人中心"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-info">
+      <view class="user-icon-wrapper">
+        <t-icon name="user" size="48rpx" color="#ffffff" />
+      </view>
+      <view class="user-details">
+        <view class="user-name">{{userInfo.name || userInfo.realName || '同学'}}</view>
+        <view class="user-role">{{userInfo.studentId || '学号未设置'}} · {{userInfo.dormitoryNumber || userInfo.dormitory || '未分配寝室'}}</view>
+      </view>
+    </view>
+  </view>
+
+
+  <!-- 功能菜单 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">我的功能</text>
+    </view>
+    <t-cell-group>
+      <!-- 移除我的问题入口 -->
+      <t-cell title="历史记录" leftIcon="time" arrow bind:tap="navigateToHistory" />
+    </t-cell-group>
+  </view>
+
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">个人设置</text>
+    </view>
+    <t-cell-group>
+      <t-cell title="个人信息" leftIcon="user" arrow bind:tap="navigateToInfo" />
+      <t-cell title="修改密码" leftIcon="lock-on" arrow bind:tap="showPasswordDialog" />
+      <!-- <t-cell title="消息通知" leftIcon="notification">
+        <t-switch slot="note" value="{{notificationEnabled}}" bind:change="toggleNotification" />
+      </t-cell> -->
+    </t-cell-group>
+  </view>
+
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">帮助与反馈</text>
+    </view>
+    <t-cell-group>
+      <t-cell title="使用帮助" leftIcon="help-circle" arrow bind:tap="navigateToHelp" />
+      <t-cell title="关于小程序" leftIcon="info-circle" arrow bind:tap="aboutSystem" />
+    </t-cell-group>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-section">
+    <t-button 
+      theme="default" 
+      block 
+      size="large" 
+      bind:tap="logout"
+    >
+      退出登录
+    </t-button>
+  </view>
+
+  <!-- 底部安全区域 -->
+  <view class="footer-safe-area"></view>
+  
+  <!-- 修改密码弹窗 -->
+  <t-dialog
+    visible="{{showPasswordDialog}}"
+    title="修改密码"
+    confirm-btn="确认修改"
+    cancel-btn="取消"
+    bind:confirm="confirmChangePassword"
+    bind:cancel="cancelChangePassword"
+  >
+    <view slot="content" class="password-dialog-content">
+      <t-input
+        class="password-input"
+        value="{{oldPassword}}"
+        type="{{passwordVisible ? 'text' : 'password'}}"
+        label="原密码"
+        placeholder="请输入原密码"
+        bind:change="onOldPasswordInput"
+        clearable
+      />
+      <t-input
+        class="password-input"
+        value="{{newPassword}}"
+        type="{{passwordVisible ? 'text' : 'password'}}"
+        label="新密码"
+        placeholder="请输入新密码"
+        bind:change="onNewPasswordInput"
+        clearable
+      />
+      <t-input
+        class="password-input"
+        value="{{confirmPassword}}"
+        type="{{passwordVisible ? 'text' : 'password'}}"
+        label="确认密码"
+        placeholder="请再次输入新密码"
+        bind:change="onConfirmPasswordInput"
+        clearable
+      />
+      <view class="password-tips">新密码需为10到128个字符，且不要使用统一密码。修改成功后需要重新登录。</view>
+    </view>
+  </t-dialog>
+</view>
+
+<!-- 底部导航栏 -->
+<student-tabbar current="profile"></student-tabbar>

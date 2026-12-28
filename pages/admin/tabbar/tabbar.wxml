@@ -1,0 +1,9 @@
+<!-- 管理端底部导航栏 - TDesign规范版 -->
+<view class="tabbar-container">
+  <t-tab-bar value="{{currentTab}}" split="{{false}}" theme="tag" bind:change="onChange">
+    <t-tab-bar-item value="dashboard" icon="dashboard" ariaLabel="总览">总览</t-tab-bar-item>
+    <t-tab-bar-item value="problems" icon="chart" ariaLabel="统计">统计</t-tab-bar-item>
+    <t-tab-bar-item value="dormitories" icon="home" ariaLabel="寝室">寝室</t-tab-bar-item>
+    <t-tab-bar-item value="profile" icon="user" ariaLabel="我的">我的</t-tab-bar-item>
+  </t-tab-bar>
+</view>

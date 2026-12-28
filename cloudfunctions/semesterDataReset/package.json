@@ -1,0 +1,10 @@
+{
+  "name": "semesterDataReset",
+  "version": "1.0.0",
+  "description": "预览并清理学期业务数据及其云存储图片",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

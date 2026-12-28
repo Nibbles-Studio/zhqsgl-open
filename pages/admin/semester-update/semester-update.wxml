@@ -1,0 +1,55 @@
+<view class="page">
+  <t-navbar title="学期更新" left-arrow bind:go-back="goBack" background="#0052d9" color="#ffffff" />
+
+  <view class="intro-card">
+    <view class="intro-title">新学年更新流程</view>
+    <view class="intro-description">按顺序完成查寝历史清理和学生名单更新。每一步都可以单独进入处理。</view>
+  </view>
+
+  <view class="flow-list">
+    <view class="flow-step" bind:tap="goToInspectionCleanup">
+      <view class="step-marker step-marker-primary">1</view>
+      <view class="step-card">
+        <view class="step-heading">
+          <view class="step-title">查寝数据清理</view>
+          <t-icon name="chevron-right" size="40rpx" color="#999999" />
+        </view>
+        <view class="step-description">按所选日期范围清理查寝任务、查寝记录、整改和问题数据，并同步删除关联云图片。</view>
+        <view class="step-action">进入数据清理</view>
+      </view>
+    </view>
+
+    <view class="flow-connector"><view class="connector-line"></view><text>完成第一步后继续</text></view>
+
+    <view class="flow-step" bind:tap="goToPersonnelUpdate">
+      <view class="step-marker step-marker-secondary">2</view>
+      <view class="step-card">
+        <view class="step-heading">
+          <view class="step-title">学年人员更新</view>
+          <t-icon name="chevron-right" size="40rpx" color="#999999" />
+        </view>
+        <view class="step-description">在账户管理中根据毕业生名单删除毕业班学生账号，再通过“学生导入”导入新生名单。</view>
+        <view class="step-action step-action-secondary">进入账户管理</view>
+      </view>
+    </view>
+
+    <view class="flow-connector"><view class="connector-line"></view><text>完成学生名单更新后继续</text></view>
+
+    <view class="flow-step" bind:tap="goToDormitoryUpdate">
+      <view class="step-marker step-marker-tertiary">3</view>
+      <view class="step-card">
+        <view class="step-heading">
+          <view class="step-title">校区寝室更新</view>
+          <t-icon name="chevron-right" size="40rpx" color="#999999" />
+        </view>
+        <view class="step-description">进入批量更新中的“批量调换寝室”，上传寝室调整名单并预览后执行。</view>
+        <view class="step-action step-action-tertiary">进入批量调换寝室</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="notice-card">
+    <t-icon name="error-circle" size="36rpx" color="#d48a00" />
+    <text>删除学生账号不可恢复。请先核对毕业生名单并完成数据备份，再执行删除和新生导入。</text>
+  </view>
+</view>

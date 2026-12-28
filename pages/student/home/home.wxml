@@ -1,0 +1,162 @@
+<!-- 学生首页 - TDesign规范版 -->
+<view class="home-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="{{appName}}"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 寝室信息卡片 -->
+  <view class="dormitory-header-card">
+    <view class="dormitory-header-info">
+      <view class="dormitory-icon-wrapper">
+        <t-icon name="home" size="48rpx" color="#ffffff" />
+      </view>
+      <view class="dormitory-details">
+        <view class="dormitory-number">{{userInfo.dormitoryNumber || userInfo.dormitory || '未分配寝室'}}</view>
+        <view class="dormitory-college">{{userInfo.college || userInfo.department || '未设置学院'}}</view>
+      </view>
+      <view class="dormitory-status">
+        <t-tag 
+          class="status-tag" 
+          theme="{{dormitoryInfo.status === 'good' ? 'success' : dormitoryInfo.status === 'warning' ? 'warning' : 'danger'}}" 
+          variant="light"
+        >
+          {{dormitoryInfo.statusText || '正常'}}
+        </t-tag>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 寝室统计数据 -->
+  <view class="stats-section">
+    <view class="stats-card">
+      <view class="stats-item">
+        <view class="stats-value">{{dormitoryInfo.inspectionCount || 0}}</view>
+        <view class="stats-label">累计检查次数</view>
+      </view>
+      <view class="stats-divider"></view>
+      <view class="stats-item">
+        <view class="stats-value">{{dormitoryInfo.problemCount || 0}}</view>
+        <view class="stats-label">累计整改次数</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 寝室成员 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">寝室成员</text>
+    </view>
+    <view class="members-grid" wx:if="{{members && members.length > 0}}">
+      <view 
+        class="member-card" 
+        wx:for="{{members}}" 
+        wx:key="id"
+        bind:click="viewMemberDetail"
+        data-member="{{item}}"
+      >
+        <view class="member-info">
+          <view class="member-name">{{item.name}}</view>
+          <view class="member-id">{{item.studentId}}</view>
+          <view class="member-tags" wx:if="{{item.isPartyMember || item.isCadre || item.isLeader || item.isZlx}}">
+            <t-tag wx:if="{{item.isPartyMember}}" size="small" theme="success" variant="light">
+              党员
+            </t-tag>
+            <t-tag wx:if="{{item.isCadre}}" size="small" theme="primary" variant="light">
+              学生干部
+            </t-tag>
+            <t-tag wx:if="{{item.isLeader}}" size="small" theme="warning" variant="light">
+              寝室长
+            </t-tag>
+            <t-tag wx:if="{{item.isZlx}}" size="small" theme="danger" variant="light">
+              自理会干部
+            </t-tag>
+          </view>
+        </view>
+      </view>
+    </view>
+    <t-empty wx:else description="暂无成员信息" />
+  </view>
+
+  <!-- 整改通知 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">整改通知</text>
+    </view>
+    <t-cell-group>
+      <block wx:if="{{dormitoryInfo.rectifications && dormitoryInfo.rectifications.length > 0}}">
+        <t-cell 
+          wx:for="{{dormitoryInfo.rectifications}}" 
+          wx:key="id"
+          title="{{item.title}}"
+          description="通知日期: {{item.createTime}}"
+          bind:click="viewRectificationDetail"
+          data-rectification="{{item}}"
+          arrow
+          hover
+        >
+          <t-tag 
+            slot="note" 
+            size="small"
+            theme="{{item.statusTheme}}"
+            variant="light"
+          >
+            {{item.statusText}}
+          </t-tag>
+        </t-cell>
+      </block>
+      <t-empty wx:else description="暂无整改通知" />
+    </t-cell-group>
+  </view>
+
+  <!-- 检查记录 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">检查记录</text>
+    </view>
+    <t-cell-group>
+      <block wx:if="{{dormitoryInfo.inspections && dormitoryInfo.inspections.length > 0}}">
+        <t-cell 
+          wx:for="{{dormitoryInfo.inspections}}" 
+          wx:key="id"
+          title="{{item.title}}"
+          description="检查时间：{{item.inspectionTime}}"
+          bind:click="viewInspectionDetail"
+          data-inspection="{{item}}"
+          arrow
+        >
+          <t-tag 
+            slot="note" 
+            size="small"
+            theme="{{item.statusTheme}}"
+            variant="light"
+          >
+            {{item.statusText}}
+          </t-tag>
+        </t-cell>
+      </block>
+      <t-empty wx:else description="暂无检查记录" />
+    </t-cell-group>
+  </view>
+
+
+  <!-- 最近任务通知（TDesign通知组件）仅学生干部且有未完成任务时显示 -->
+  <view class="section" wx:if="{{isStudentCadre && pendingTaskCount > 0}}">
+    <t-notice-bar
+      theme="info"
+      content="您有 {{pendingTaskCount}} 个寝室待检查，点击查看"
+      bind:tap="navigateToReportMenu"
+      suffixIcon="chevron-right"
+      single
+    />
+  </view>
+
+
+  <!-- 底部安全区域 -->
+  <view class="footer-safe-area"></view>
+</view>
+
+<!-- 底部导航栏 -->
+<student-tabbar current="home"></student-tabbar>

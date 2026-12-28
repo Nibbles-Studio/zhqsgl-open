@@ -1,0 +1,57 @@
+name: 安全反馈
+description: 报告可能进入发布快照的敏感痕迹。不要填写密钥、账号、姓名、校名或机器路径。
+title: "[安全] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        自动扫描只是发布前的辅助检查，不能代替人工审查。
+        公开议题只写相对位置和分类。不要粘贴密钥、口令、令牌、数据库内容、账号、真实姓名、校名、机器路径或个人联系方式。
+        如果材料本身含有这些内容，请改用仓库的私人安全通告，不要开这个议题。
+  - type: checkboxes
+    id: no-secrets
+    attributes:
+      label: 确认
+      options:
+        - label: 本议题没有粘贴密钥、账号、身份、校名或机器路径。
+          required: true
+        - label: 我知道自动扫描不能代替人工审查。
+          required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 分类
+      description: 选择最接近的一类。不需要粘贴匹配到的原文。
+      multiple: true
+      options:
+        - local-database
+        - account-file
+        - private-key
+        - credential
+        - user-path
+        - school-name
+        - personal-identifier
+        - secret-literal
+        - cloud-key
+        - symlink-escape
+        - nested-git
+        - vendored-tree
+        - other
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 相对位置
+      description: 仓库内的相对路径，必要时带行号。不要填写匹配内容。
+      placeholder: path/to/file.js
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 影响
+      description: 只描述影响、范围和你如何发现它。不要粘贴原始敏感值。
+      placeholder: 发布快照可能带上这一类文件。
+    validations:
+      required: true

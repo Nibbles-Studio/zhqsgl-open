@@ -1,0 +1,197 @@
+<!-- 登录页面 - TDesign风格 -->
+<view class="login-container">
+  <view class="login-heading">
+    <view class="login-icon">
+      <t-icon name="home" size="52rpx" color="#ffffff" />
+    </view>
+    <text class="login-title">{{appName}}</text>
+  </view>
+
+  <view class="login-form" wx:if="{{viewMode === 'changePassword'}}">
+    <view class="change-title">修改密码</view>
+    <view class="change-note">当前账号需要先修改密码。完成后请使用新密码重新登录，未改密前不能进入系统。</view>
+    <t-cell-group>
+      <t-cell title="当前密码" required>
+        <t-input
+          slot="note"
+          placeholder="请输入当前密码"
+          type="password"
+          value="{{changeForm.currentPassword}}"
+          bind:change="onChangeCurrent"
+          maxlength="128"
+          clearable
+        />
+      </t-cell>
+      <t-cell title="新密码" required>
+        <t-input
+          slot="note"
+          placeholder="10到128个字符"
+          type="password"
+          value="{{changeForm.newPassword}}"
+          bind:change="onChangeNew"
+          maxlength="128"
+          clearable
+        />
+      </t-cell>
+      <t-cell title="确认新密码" required>
+        <t-input
+          slot="note"
+          placeholder="请再次输入新密码"
+          type="password"
+          value="{{changeForm.confirmPassword}}"
+          bind:change="onChangeConfirm"
+          maxlength="128"
+          clearable
+        />
+      </t-cell>
+    </t-cell-group>
+    <view class="change-hint">{{passwordHint}}</view>
+    <view class="login-button">
+      <t-button
+        theme="primary"
+        size="large"
+        loading="{{changingPassword}}"
+        bind:tap="submitPasswordChange"
+        block
+      >
+        确认修改
+      </t-button>
+    </view>
+    <view class="forgot-password">
+      <t-link theme="primary" bind:tap="logoutFromChange">退出登录</t-link>
+    </view>
+  </view>
+
+  <!-- 登录表单 -->
+  <view class="login-form" wx:if="{{viewMode === 'login'}}">
+    <!-- 登录方式切换Tab -->
+    <view class="login-tabs">
+      <t-tabs 
+        value="{{loginType}}" 
+        bind:change="onLoginTypeChange"
+        theme="normal"
+        placement="top"
+        size="large"
+        swipeable="{{false}}"
+      >
+        <t-tab-panel value="phone" label="手机号登录" />
+        <t-tab-panel value="studentId" label="学工号登录" />
+      </t-tabs>
+    </view>
+
+    <!-- 手机号登录表单 -->
+    <view class="login-content" wx:if="{{loginType === 'phone'}}">
+      <t-cell-group>
+        <!-- 手机号输入 -->
+        <t-cell title="手机号" required>
+          <t-input
+            slot="note"
+            placeholder="请输入手机号"
+            type="number"
+            value="{{phone}}"
+            bind:change="onPhoneChange"
+            maxlength="11"
+            clearable
+          />
+        </t-cell>
+
+        <!-- 密码输入 -->
+        <t-cell title="密码" required>
+          <t-input
+            slot="note"
+            placeholder="请输入密码"
+            type="password"
+            value="{{password}}"
+            bind:change="onPasswordChange"
+            maxlength="128"
+            clearable
+          />
+        </t-cell>
+      </t-cell-group>
+    </view>
+
+    <!-- 学工号登录表单 -->
+    <view class="login-content" wx:if="{{loginType === 'studentId'}}">
+      <t-cell-group>
+        <!-- 学工号输入 -->
+        <t-cell title="学工号" required>
+          <t-input
+            slot="note"
+            placeholder="请输入学号或工号"
+            type="text"
+            value="{{studentId}}"
+            bind:change="onStudentIdChange"
+            maxlength="32"
+            clearable
+          />
+        </t-cell>
+
+        <!-- 密码输入 -->
+        <t-cell title="密码" required>
+          <t-input
+            slot="note"
+            placeholder="请输入密码"
+            type="password"
+            value="{{password}}"
+            bind:change="onPasswordChange"
+            maxlength="128"
+            clearable
+          />
+        </t-cell>
+      </t-cell-group>
+    </view>
+
+    <!-- 登录按钮 -->
+    <view class="login-button">
+      <t-button
+        theme="primary"
+        size="large"
+        loading="{{loginLoading}}"
+        disabled="{{!canLogin}}"
+        bind:tap="login"
+        block
+      >
+        登录
+      </t-button>
+    </view>
+
+    <!-- 忘记密码和隐私政策链接 -->
+    <view class="forgot-password">
+      <t-link theme="primary" bind:tap="forgotPassword">
+        忘记密码？
+      </t-link>
+      <text class="separator">|</text>
+      <t-link theme="primary" bind:tap="viewPrivacyPolicy">
+        隐私政策
+      </t-link>
+    </view>
+  </view>
+
+  <!-- 官方隐私授权弹窗 -->
+  <view class="privacy-modal {{showPrivacyModal ? 'show' : ''}}" wx:if="{{showPrivacyModal}}">
+    <view class="privacy-modal-mask"></view>
+    <view class="privacy-modal-content">
+      <view class="privacy-modal-header">
+        <text class="privacy-modal-title">隐私保护指引</text>
+      </view>
+      <view class="privacy-modal-body">
+        <text class="privacy-modal-text">
+          为了向您提供更好的服务，我们需要收集和使用您的个人信息。请您仔细阅读《隐私政策》并确认是否同意授权。
+        </text>
+      </view>
+      <view class="privacy-modal-footer">
+        <button class="privacy-btn privacy-btn-cancel" bind:tap="handlePrivacyReject">
+          不同意
+        </button>
+        <button 
+          id="agree-privacy-btn"
+          class="privacy-btn privacy-btn-confirm" 
+          open-type="agreePrivacyAuthorization"
+          bind:agreeprivacyauthorization="handleAgreePrivacyAuthorization"
+        >
+          同意
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

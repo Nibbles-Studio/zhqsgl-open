@@ -1,0 +1,567 @@
+/* 管理员查寝任务分配页面样式 */
+.assign-inspection-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 40rpx;
+}
+
+/* 操作按钮区 */
+.action-section {
+  padding: 32rpx;
+  background: #fff;
+  display: flex;
+  gap: 24rpx;
+}
+
+.action-section button {
+  flex: 1;
+}
+
+/* 统计卡片 */
+.statistics-section {
+  display: flex;
+  padding: 24rpx 32rpx;
+  gap: 12rpx;
+  background: #fff;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.stat-card {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 20rpx 12rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+}
+
+.stat-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.stat-label {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 8rpx;
+  white-space: nowrap;
+}
+
+/* 任务列表 */
+.tasks-section {
+  background: #f5f7fa;
+  padding: 24rpx 0 32rpx 0;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.9);
+  margin-bottom: 20rpx;
+  padding: 0 24rpx;
+  letter-spacing: 0.2rpx;
+  line-height: 1.5;
+}
+
+/* Tab 样式优化 - 宽度与卡片一致 */
+.tabs-wrapper {
+  margin: 0 24rpx 24rpx 24rpx;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow: 0 1rpx 2rpx 0 rgba(0, 0, 0, 0.03), 
+              0 1rpx 6rpx -1rpx rgba(0, 0, 0, 0.02), 
+              0 2rpx 4rpx 0 rgba(0, 0, 0, 0.02);
+}
+
+/* TDesign tabs 组件样式覆盖 */
+.tabs-wrapper .t-tabs {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+.tabs-wrapper .t-tabs__wrapper {
+  width: 100% !important;
+  display: flex !important;
+}
+
+.tabs-wrapper .t-tabs__nav {
+  width: 100% !important;
+  display: flex !important;
+}
+
+.tabs-wrapper .t-tabs__item {
+  flex: 1 !important;
+  text-align: center !important;
+  min-width: 0 !important;
+}
+
+.tabs-wrapper .t-tabs__item--evenly {
+  flex: 1 !important;
+}
+
+/* 全局覆盖 tabs 样式（如果上面的选择器不生效） */
+.t-tabs {
+  width: 100% !important;
+}
+
+.t-tabs__wrapper {
+  width: 100% !important;
+}
+
+.t-tabs__nav {
+  width: 100% !important;
+}
+
+.t-tabs__item--evenly {
+  flex: 1 !important;
+}
+
+.empty-state {
+  padding: 80rpx 0;
+  text-align: center;
+}
+
+/* 批次列表 - TDesign 扁平卡片风格 */
+.batch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  padding: 0 24rpx;
+}
+
+.batch-item {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  box-shadow: 0 1rpx 2rpx 0 rgba(0, 0, 0, 0.03), 
+              0 1rpx 6rpx -1rpx rgba(0, 0, 0, 0.02), 
+              0 2rpx 4rpx 0 rgba(0, 0, 0, 0.02);
+  border: 1rpx solid rgba(0, 0, 0, 0.06);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.batch-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(90deg, #0052d9 0%, #2c8ef8 100%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.batch-item:active {
+  box-shadow: 0 2rpx 8rpx 0 rgba(0, 0, 0, 0.08), 
+              0 4rpx 16rpx 0 rgba(0, 82, 217, 0.08);
+  transform: translateY(-2rpx);
+  border-color: rgba(0, 82, 217, 0.2);
+}
+
+.batch-item:active::before {
+  opacity: 1;
+}
+
+.batch-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24rpx;
+  gap: 16rpx;
+}
+
+.batch-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.9);
+  flex: 1;
+  line-height: 1.5;
+  letter-spacing: 0.2rpx;
+}
+
+.batch-progress-text {
+  font-size: 28rpx;
+  color: #0052d9;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.batch-progress {
+  margin-bottom: 24rpx;
+}
+
+.batch-stats {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* 分页 */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24rpx;
+  margin-top: 32rpx;
+  padding-top: 32rpx;
+  border-top: 1px solid #e5e5e5;
+}
+
+.page-info {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 预览弹窗 */
+.preview-container {
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 分配进度 */
+.assigning-progress {
+  padding: 32rpx;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx;
+  border-bottom: 1px solid #e5e5e5;
+  flex-shrink: 0;
+}
+
+.preview-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 表格容器 - 只支持纵向滚动 */
+.preview-table-container {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 50vh;
+  background: #fff;
+  padding: 24rpx 32rpx;
+  box-sizing: border-box;
+}
+
+/* 表格 */
+.preview-table {
+  width: 100%;
+  display: table;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* 表头 */
+.table-header {
+  display: table-row;
+  background: #f5f7fa;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-cell {
+  font-weight: bold;
+  color: #333;
+  background: #f5f7fa;
+  display: table-cell;
+  padding: 24rpx 12rpx;
+  font-size: 26rpx;
+  text-align: center;
+  border: 1px solid #e5e5e5;
+  vertical-align: middle;
+}
+
+/* 表格单元格 */
+.table-cell {
+  display: table-cell;
+  padding: 24rpx 12rpx;
+  font-size: 26rpx;
+  color: #666;
+  text-align: center;
+  border: 1px solid #e5e5e5;
+  vertical-align: middle;
+  word-break: break-all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 各列固定百分比宽度 */
+.cell-index {
+  width: 15%;
+}
+
+.cell-studentid {
+  width: 35%;
+}
+
+.cell-name {
+  width: 25%;
+}
+
+.cell-dorm {
+  width: 25%;
+}
+
+/* 表格行 */
+.table-body {
+  display: table-row-group;
+  background: #fff;
+}
+
+.table-row {
+  display: table-row;
+  transition: background 0.2s;
+}
+
+.table-row:hover {
+  background: #f8f9fa;
+}
+
+
+/* 分页控制 */
+.preview-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24rpx;
+  padding: 24rpx 32rpx;
+  border-top: 1px solid #e5e5e5;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.pagination-info {
+  font-size: 26rpx;
+  color: #666;
+  min-width: 120rpx;
+  text-align: center;
+}
+
+.preview-footer {
+  display: flex;
+  gap: 24rpx;
+  padding: 32rpx;
+  border-top: 1px solid #e5e5e5;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.preview-footer button {
+  flex: 1;
+}
+
+/* 编辑表单 */
+.edit-form {
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+/* 批次详情弹窗 */
+.detail-container {
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-header {
+  padding: 32rpx;
+  border-bottom: 1px solid #e5e5e5;
+  flex-shrink: 0;
+}
+
+.detail-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.detail-subtitle {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 批量撤回折叠面板样式 */
+.batch-revoke-panel {
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.batch-revoke-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  cursor: pointer;
+  background: #fafafa;
+}
+
+.batch-revoke-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.batch-revoke-panel-title-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #ff6b35;
+}
+
+.batch-revoke-panel-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  padding: 0 32rpx;
+}
+
+.batch-revoke-panel-content.show {
+  max-height: 500rpx;
+  padding: 24rpx 32rpx;
+}
+
+.batch-revoke-tip {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.batch-revoke-input-row {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.batch-revoke-input {
+  flex: 1;
+  height: 72rpx;
+  border: 2rpx solid #e5e5e5;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background: #f8f8f8;
+}
+
+.batch-revoke-input:focus {
+  border-color: #ff6b35;
+  background: #fff;
+}
+
+.batch-revoke-submit-btn {
+  flex-shrink: 0;
+}
+
+.batch-revoke-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8rpx;
+  font-size: 24rpx;
+  color: #ff6b35;
+  line-height: 1.6;
+  background: #fff3ef;
+  padding: 12rpx 16rpx;
+  border-radius: 6rpx;
+  border-left: 3rpx solid #ff6b35;
+}
+
+.batch-revoke-note text {
+  flex: 1;
+}
+
+.detail-task-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.detail-empty {
+  padding: 80rpx 0;
+  text-align: center;
+}
+
+.swipe-list {
+  width: 100%;
+}
+
+.detail-task-list t-swipe-cell {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  background: #fff;
+  min-height: 120rpx;
+  box-sizing: border-box;
+}
+
+/* 左滑撤回按钮样式 */
+.swipe-action {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.swipe-revoke-btn {
+  width: 120rpx;
+  height: 100%;
+  background-color: #ff4d4f;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.detail-task-info {
+  flex: 1;
+}
+
+.detail-task-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.detail-task-dorm {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.detail-footer {
+  padding: 32rpx;
+  border-top: 1px solid #e5e5e5;
+  background: #fff;
+  flex-shrink: 0;
+}
+

@@ -1,0 +1,307 @@
+<!-- 管理端 - 数据总览 - TDesign规范版 -->
+<view class="data-overview-container">
+  <!-- 顶部导航 -->
+  <t-navbar 
+    title="数据总览" 
+    background="#0052d9"
+    color="#ffffff"
+  />
+  
+  <!-- 主要内容区域 -->
+  <view class="main-content">
+    <!-- 数据筛选 -->
+    <view class="filter-section">
+      <t-cell-group theme="card">
+        <t-cell title="时间范围" arrow hover bind:tap="showDatePicker">
+          <view slot="description">{{dateRange || '选择时间范围'}}</view>
+          <t-icon name="calendar" slot="left-icon" color="#0052d9" />
+        </t-cell>
+        <t-cell title="刷新数据" hover bind:tap="refreshData">
+          <t-icon name="refresh" slot="left-icon" color="#0052d9" />
+        </t-cell>
+      </t-cell-group>
+      
+    </view>
+
+<!-- 底部导航栏 -->
+<admin-tabbar current="problems" />
+    
+    <!-- 核心数据卡片 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">核心数据</text>
+      </view>
+      <view class="stats-grid">
+        <view class="stats-card">
+          <view class="stats-icon">
+            <t-icon name="error-circle" size="32rpx" />
+          </view>
+          <view class="stats-info">
+            <view class="stats-value">{{coreStats.totalProblems || 0}}</view>
+            <view class="stats-label">问题</view>
+          </view>
+        </view>
+
+        <view class="stats-card">
+          <view class="stats-icon">
+            <t-icon name="home" size="32rpx" />
+          </view>
+          <view class="stats-info">
+            <view class="stats-value">{{coreStats.totalDormitories || 0}}</view>
+            <view class="stats-label">寝室</view>
+          </view>
+        </view>
+        
+
+        <view class="stats-card">
+          <view class="stats-icon">
+            <t-icon name="user" size="32rpx" />
+          </view>
+          <view class="stats-info">
+            <view class="stats-value">{{coreStats.totalUsers || 0}}</view>
+            <view class="stats-label">用户</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 数据图表 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">数据趋势</text>
+      </view>
+      <t-tabs value="{{selectedChart}}" bind:change="onChartChange" placement="top" sticky="false">
+        <t-tab-panel label="问题标签分布比例" value="problems"></t-tab-panel>
+        <t-tab-panel label="检查频率（按星期）" value="frequency"></t-tab-panel>
+      </t-tabs>
+      <view class="chart-container">
+        <!-- 问题标签分布比例 -->
+        <view wx:if="{{selectedChart === 'problems'}}" class="chart-wrapper">
+          <view class="chart-section">
+            <view wx:if="{{!problemTypeStats || problemTypeStats.length === 0}}" class="chart-placeholder">
+              <view class="chart-placeholder-icon">
+                <t-icon name="chart-pie" size="64rpx" />
+              </view>
+              <view class="chart-placeholder-text">暂无问题标签数据</view>
+            </view>
+            <block wx:else>
+              <!-- 扇形图 -->
+              <view class="pie-chart">
+                <canvas 
+                  canvas-id="adminProblemPieChart" 
+                  class="pie-canvas"
+                  disable-scroll="true"
+                  type="2d"
+                  id="adminProblemPieChart2d"
+                ></canvas>
+              </view>
+              <!-- 图例 -->
+              <view class="pie-legend">
+                <view class="legend-item" wx:for="{{problemTypeStats}}" wx:key="name">
+                  <view class="legend-color" style="background-color: {{item.color}};"></view>
+                  <view class="legend-text">
+                    <view class="legend-name">{{item.name}}</view>
+                  </view>
+                  <view class="legend-count">{{item.count}}次</view>
+                </view>
+              </view>
+            </block>
+          </view>
+        </view>
+        
+        <!-- 检查频率（按星期） -->
+        <view wx:if="{{selectedChart === 'frequency'}}" class="chart-wrapper">
+          <view class="chart-section">
+            <view wx:if="{{!inspectionFrequency || inspectionFrequency.length === 0}}" class="chart-placeholder">
+              <view class="chart-placeholder-icon">
+                <t-icon name="chart-bar" size="64rpx" />
+              </view>
+              <view class="chart-placeholder-text">暂无频率数据</view>
+            </view>
+            <view wx:else class="frequency-chart">
+              <view class="frequency-item" wx:for="{{inspectionFrequency}}" wx:key="day">
+                <view class="frequency-bar">
+                  <view class="bar-fill" style="height: {{item.percentage || 0}}%;"></view>
+                </view>
+                <view class="frequency-label">{{item.day}}</view>
+                <view class="frequency-count">{{item.count || 0}}次</view>
+              </view>
+            </view>
+            <!-- 图注 -->
+            <view class="chart-legend">
+              <view class="legend-item">
+                <view class="legend-color" style="background-color: #059669;"></view>
+                <view class="legend-text">检查次数 (柱高表示百分比)</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 数据明细 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">查寝记录</text>
+        <text class="section-subtitle" wx:if="{{totalRecords > 0}}">共 {{totalRecords}} 条记录</text>
+      </view>
+      
+      <!-- 搜索框 -->
+      <view class="search-container">
+        <t-search 
+          value="{{searchKeyword}}"
+          placeholder="搜索寝室号、检查人"
+          bind:change="onSearchChange"
+          bind:submit="onSearch"
+          bind:clear="onSearchClear"
+        />
+      </view>
+      
+      <!-- 查寝记录列表 -->
+      <t-cell-group wx:if="{{inspectionRecords.length > 0}}">
+        <t-cell 
+          wx:for="{{inspectionRecords}}" 
+          wx:key="id"
+          title="{{item.dormitoryName}}"
+          note="{{item.displayTime || item.inspectionTime}}"
+          arrow
+          hover
+          bind:tap="viewRecordDetail"
+          data-item="{{item}}"
+        >
+          <view slot="description">
+            <text>{{item.inspector || '未知'}} | {{item.displayStatus || item.status || '未知'}}</text>
+          </view>
+        </t-cell>
+      </t-cell-group>
+      <t-empty wx:else description="{{searchKeyword ? '未找到相关记录' : '暂无查寝记录'}}" />
+      
+      <!-- 加载更多按钮 -->
+      <view class="load-more" wx:if="{{inspectionRecords.length > 0 && hasMore}}">
+        <t-button
+          theme="default"
+          size="large"
+          loading="{{loadingMore}}"
+          bind:tap="loadMoreRecords"
+        >
+          {{loadingMore ? '加载中...' : '加载更多'}}
+        </t-button>
+      </view>
+      
+      <!-- 已加载全部提示 -->
+      <view class="load-complete" wx:if="{{inspectionRecords.length > 0 && !hasMore}}">
+        <text>已加载全部记录</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 日期选择器弹出层 -->
+  <t-popup visible="{{datePickerVisible}}" bind:visible-change="onDatePickerVisibleChange" placement="bottom">
+    <view class="popup-container">
+      <view class="popup-header">
+        <view class="popup-header-left" bind:tap="cancelDatePicker">取消</view>
+        <view class="popup-title">选择时间范围</view>
+        <view class="popup-header-right" bind:tap="confirmDatePicker">确定</view>
+      </view>
+      <t-tabs value="{{datePickerTab}}" bind:change="onDatePickerTabChange">
+        <t-tab-panel label="快捷" value="quick">
+          <view style="padding: 24rpx; display: flex; flex-wrap: wrap; gap: 16rpx;">
+            <t-tag shape="round" theme="primary" variant="light" bind:tap="setQuickRange" data-range="today">今日</t-tag>
+            <t-tag shape="round" theme="primary" variant="light" bind:tap="setQuickRange" data-range="7d">近7天</t-tag>
+            <t-tag shape="round" theme="primary" variant="light" bind:tap="setQuickRange" data-range="30d">近30天</t-tag>
+            <t-tag shape="round" theme="primary" variant="light" bind:tap="setQuickRange" data-range="thisMonth">本月</t-tag>
+          </view>
+        </t-tab-panel>
+        
+        <t-tab-panel label="自定义" value="custom">
+          <view style="padding: 24rpx;">
+            <view style="display: flex; gap: 24rpx;">
+              <view style="flex:1;">
+                <view style="font-size: 26rpx; color: #666; margin-bottom: 12rpx;">开始日期</view>
+                <picker mode="date" value="{{customStartDate}}" end="{{today}}" bindchange="onCustomStartChange">
+                  <view class="custom-picker">{{customStartDate || '请选择开始日期'}}</view>
+                </picker>
+              </view>
+              <view style="flex:1;">
+                <view style="font-size: 26rpx; color: #666; margin-bottom: 12rpx;">结束日期</view>
+                <picker mode="date" value="{{customEndDate}}" start="{{customStartDate || undefined}}" end="{{today}}" bindchange="onCustomEndChange">
+                  <view class="custom-picker">{{customEndDate || '请选择结束日期'}}</view>
+                </picker>
+              </view>
+            </view>
+            <view style="display:flex; gap:16rpx; margin-top: 20rpx;">
+              <t-button theme="primary" size="small" disabled="{{!(customStartDate && customEndDate)}}" bind:tap="applyCustomRange">应用</t-button>
+              <t-button size="small" variant="outline" bind:tap="resetCustomRange">重置</t-button>
+            </view>
+            <view style="font-size: 24rpx; color:#999; margin-top: 12rpx;">选择开始与结束日期后点击“应用”以更新数据</view>
+          </view>
+        </t-tab-panel>
+      </t-tabs>
+    </view>
+  </t-popup>
+  
+  <!-- 查寝记录详情弹窗 -->
+  <t-popup 
+    visible="{{inspectionDetailVisible}}" 
+    bind:visible-change="onDetailVisibleChange" 
+    placement="bottom"
+    close-on-overlay-click="{{true}}"
+  >
+    <view class="inspection-detail-popup">
+      <view class="detail-header">
+        <text class="detail-title">查寝记录详情</text>
+        <t-icon name="close" size="40rpx" bind:tap="closeInspectionDetail" />
+      </view>
+      
+      <view class="detail-content" wx:if="{{currentInspection}}">
+        <view class="detail-item">
+          <view class="detail-label">寝室号</view>
+          <view class="detail-value">{{currentInspection.dormitoryName}}</view>
+        </view>
+        
+        <view class="detail-item">
+          <view class="detail-label">检查时间</view>
+          <view class="detail-value">{{currentInspection.displayTime || currentInspection.inspectionTime}}</view>
+        </view>
+        
+        <view class="detail-item">
+          <view class="detail-label">检查人</view>
+          <view class="detail-value">{{currentInspection.inspector || '未知'}}</view>
+        </view>
+        
+        <view class="detail-item">
+          <view class="detail-label">状态</view>
+          <view class="detail-value">{{currentInspection.displayStatus || currentInspection.status || '未知'}}</view>
+        </view>
+        
+        <view class="detail-item detail-item-column">
+          <view class="detail-label">发现的问题</view>
+          <view class="detail-tags" wx:if="{{currentInspection.issues && currentInspection.issues.length > 0}}">
+            <t-tag 
+              wx:for="{{currentInspection.issues}}" 
+              wx:key="index"
+              theme="{{item.severity === 'danger' ? 'danger' : 'warning'}}"
+              variant="light"
+              size="medium"
+            >
+              {{item.name || item.type || item.id}}
+            </t-tag>
+          </view>
+          <view class="detail-value" wx:else>
+            <t-tag theme="success" variant="light" size="medium">无问题</t-tag>
+          </view>
+        </view>
+      </view>
+      
+      <view class="detail-actions">
+        <t-button theme="primary" size="large" bind:tap="viewFullDetail">
+          查看完整详情
+        </t-button>
+        <t-button theme="danger" size="large" variant="outline" bind:tap="deleteInspectionRecord">
+          删除记录
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
+  
+</view>

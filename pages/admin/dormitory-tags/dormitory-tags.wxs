@@ -1,0 +1,30 @@
+// 获取标签图标名称
+function getTagIcon(tag) {
+  if (!tag) return 'home';
+  
+  // 如果有 icon 字段，直接使用
+  if (tag.icon) {
+    return tag.icon;
+  }
+  
+  // 根据标签类型返回图标
+  if (tag.type === 'warning') {
+    return 'info-circle'; // 预警标签使用线条型信息图标，与其他标签风格一致
+  } else if (tag.type === 'special') {
+    return 'star-filled'; // 特殊标签使用星星图标
+  } else {
+    // 根据标签名称返回特定图标
+    if (tag.name === '党员寝室') {
+      return 'flag-filled';
+    } else if (tag.name === '学生干部寝室') {
+      return 'user-filled';
+    } else {
+      return 'home'; // 默认图标
+    }
+  }
+}
+
+module.exports = {
+  getTagIcon: getTagIcon
+};
+

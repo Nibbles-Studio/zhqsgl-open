@@ -1,0 +1,968 @@
+<!-- 管理端 - 账户管理 - TDesign规范版 -->
+<view class="users-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="账户管理"
+    left-arrow
+    bind:left-click="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <view class="school-banner" wx:if="{{schoolLabel || schoolConfigStatus}}">
+    <text class="school-banner-name" wx:if="{{schoolLabel}}">{{schoolLabel}}</text>
+    <text class="school-banner-status" wx:if="{{schoolConfigStatus}}">{{schoolConfigStatus}}</text>
+    <t-button wx:if="{{schoolConfigRetry}}" size="small" theme="primary" variant="outline" bind:tap="retrySchoolConfig">重试</t-button>
+  </view>
+
+  <!-- 操作按钮区域 -->
+  <view class="action-section">
+    <view class="action-buttons">
+      <t-button
+        theme="primary"
+        size="medium"
+        icon="add"
+        bind:tap="showAddUser"
+        class="action-btn"
+      >
+        添加用户
+      </t-button>
+      <t-button
+        theme="default"
+        size="medium"
+        icon="upload"
+        bind:tap="showBatchImport"
+        class="action-btn"
+      >
+        学生导入
+      </t-button>
+      <t-button
+        theme="default"
+        size="medium"
+        icon="home"
+        bind:tap="navigateToDormitoryList"
+        class="action-btn"
+      >
+        寝室列表
+      </t-button>
+    </view>
+    <t-button
+      theme="default"
+      size="medium"
+      icon="setting"
+      bind:tap="showBatchOperation"
+      wx:if="{{selectedUsers.length > 0}}"
+      class="batch-btn"
+    >
+      批量操作({{selectedUsers.length}})
+    </t-button>
+  </view>
+
+  <!-- 搜索和筛选区域 -->
+  <view class="search-section">
+    <t-search
+      placeholder="搜索姓名/学号/工号/手机号"
+      value="{{searchKeyword}}"
+      bind:change="onSearchChange"
+      bind:submit="onSearch"
+    />
+    <picker
+      mode="selector"
+      range="{{statusOptions}}"
+      range-key="label"
+      bindchange="onStatusFilterChange"
+    >
+      <view class="picker-content">
+        <text>{{statusFilter || '全部状态'}}</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 用户分类标签 -->
+  <t-tabs
+    value="{{activeTab}}"
+    bind:change="onTabChange"
+    sticky
+  >
+    <t-tab-panel label="全部用户" value="all" />
+    <t-tab-panel label="教师" value="teacher" />
+    <t-tab-panel label="学生" value="student" />
+    <t-tab-panel label="管理员" value="admin" />
+  </t-tabs>
+
+  <!-- 用户列表 -->
+  <view class="users-list">
+    <t-cell-group wx:if="{{userList.length > 0}}">
+      <t-cell
+        wx:for="{{userList}}"
+        wx:key="_id"
+        title="{{item.name}}"
+        note="{{item.studentId || item.phone}}"
+        left-icon="user"
+        arrow
+        data-item="{{item}}"
+        bind:tap="viewUserDetail"
+      >
+        <view slot="note" class="cell-note">
+          <t-tag
+            theme="{{item.displayRole === '管理员' ? 'warning' : item.displayRole === '教师' ? 'primary' : 'default'}}"
+            size="small"
+          >
+            {{item.displayRole || item.role}}
+          </t-tag>
+          <t-tag size="small" wx:if="{{item.displayStatus}}">
+            {{item.displayStatus}}
+          </t-tag>
+        </view>
+      </t-cell>
+    </t-cell-group>
+
+    <!-- 空状态 -->
+    <t-empty
+      wx:else
+      icon="user"
+      description="暂无用户数据"
+    />
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{userList.length > 0 && hasMore}}">
+      <t-button
+        theme="default"
+        size="large"
+        loading="{{loading}}"
+        bind:tap="loadMoreData"
+      >
+        {{loading ? '加载中...' : '加载更多'}}
+      </t-button>
+    </view>
+  </view>
+
+  <!-- 用户详情弹窗 -->
+  <t-popup
+    visible="{{userDetailVisible}}"
+    placement="bottom"
+    bind:visible-change="onUserDetailVisibleChange"
+  >
+    <view class="user-detail-popup">
+      <!-- 遮罩层 - 当重置密码或删除用户弹窗打开时显示 -->
+      <view class="user-detail-mask" wx:if="{{resetPasswordVisible || deleteUserVisible}}"></view>
+      
+      <view class="popup-header">
+        <text class="popup-title">用户详情</text>
+      </view>
+      
+      <scroll-view class="user-detail-content" scroll-y="{{true}}" wx:if="{{selectedUser}}">
+        <!-- 用户基本信息 -->
+        <view class="detail-section">
+          <view class="section-title">基本信息</view>
+          <view class="user-info-card">
+            <view class="user-icon-section">
+              <view class="user-icon-wrapper">
+                <t-icon name="user" size="48rpx" color="#ffffff" />
+              </view>
+            </view>
+            <view class="user-basic-info">
+              <view class="info-item">
+                <text class="info-label">真实姓名：</text>
+                <text class="info-value">{{selectedUser.name}}</text>
+              </view>
+              <view class="info-item">
+                
+              </view>
+              <view class="info-item">
+                <text class="info-label">手机号：</text>
+                <text class="info-value">{{selectedUser.phone}}</text>
+              </view>
+              <view class="info-item">
+                <text class="info-label">学院：</text>
+                <text class="info-value">{{selectedUser.college}}</text>
+              </view>
+              <view class="info-item">
+                <text class="info-label">角色：</text>
+                <t-tag 
+                  theme="{{selectedUser.role === 'super_admin' ? 'danger' : selectedUser.role === 'admin' ? 'warning' : selectedUser.role === 'teacher' ? 'primary' : 'default'}}" 
+                  size="small"
+                >
+                  {{roleMap[selectedUser.role] || selectedUser.role}}
+                </t-tag>
+              </view>
+              
+              
+              <!-- 学生特有信息 -->
+              <block wx:if="{{selectedUser.role === 'student'}}">
+                <view class="info-item" wx:if="{{selectedUser.dormitoryNumber}}">
+                  <text class="info-label">寝室号：</text>
+                  <text class="info-value">{{selectedUser.dormitoryNumber}}</text>
+                </view>
+                <view class="info-item" wx:if="{{selectedUser.studentId}}">
+                  <text class="info-label">学号：</text>
+                  <text class="info-value">{{selectedUser.studentId}}</text>
+                </view>
+                <view class="info-item" wx:if="{{selectedUser.className}}">
+                  <text class="info-label">班级：</text>
+                  <text class="info-value">{{selectedUser.className}}</text>
+                </view>
+                <view class="info-item" wx:if="{{selectedUser.teacherName}}">
+                  <text class="info-label">负责导员：</text>
+                  <text class="info-value">{{selectedUser.teacherName}}</text>
+                </view>
+              </block>
+              
+              <!-- 教师特有信息 -->
+              <block wx:if="{{selectedUser.role === 'teacher'}}">
+                <view class="info-item" wx:if="{{selectedUser.classes}}">
+                  <text class="info-label">负责班级：</text>
+                  <text class="info-value">{{selectedUser.classes}}</text>
+                </view>
+                <view class="info-item" wx:if="{{selectedUser.teacherId}}">
+                  <text class="info-label">工号：</text>
+                  <text class="info-value">{{selectedUser.teacherId}}</text>
+                </view>
+                <!-- <view class="info-item" wx:if="{{selectedUser._id}}">
+                  <text class="info-label">系统ID：</text>
+                  <text class="info-value">{{selectedUser._id}}</text>
+                </view> -->
+              </block>
+              
+            </view>
+          </view>
+        </view>
+
+        
+        
+        <!-- 操作按钮 -->
+        <view class="detail-actions">
+          <t-button
+            theme="primary"
+            size="medium"
+            bind:tap="editUser"
+          >
+            编辑用户
+          </t-button>
+          <t-button
+            theme="default"
+            size="medium"
+            bind:tap="resetPassword"
+          >
+            重置密码
+          </t-button>
+          <t-button
+            theme="default"
+            size="medium"
+            bind:tap="changeCounselor"
+            wx:if="{{selectedUser.role === 'student'}}"
+          >
+            更换导员
+          </t-button>
+          <t-button
+            theme="default"
+            size="medium"
+            bind:tap="showBatchAssociateStudents"
+            wx:if="{{selectedUser.role === 'teacher'}}"
+          >
+            批量关联
+          </t-button>
+          <t-button
+            theme="danger"
+            size="medium"
+            bind:tap="deleteUser"
+          >
+            删除用户
+          </t-button>
+        </view>
+      </scroll-view>
+    </view>
+  </t-popup>
+
+  <!-- 添加/编辑用户弹窗 -->
+  <t-popup
+    visible="{{addUserVisible}}"
+    placement="bottom"
+    bind:visible-change="onAddUserVisibleChange"
+  >
+    <view class="add-user-popup">
+      <view class="popup-header">
+        <text class="popup-title">{{isEditMode ? '编辑用户' : '添加用户'}}</text>
+      </view>
+      
+      <view class="add-user-content">
+        <scroll-view class="add-user-scroll-content" scroll-y="{{true}}" style="height: calc(90vh - 160rpx);">
+          <!-- 基本信息表单 -->
+          <view class="form-section">
+            <view class="section-title">基本信息</view>
+            
+            <view class="form-item">
+              <t-input
+                label="真实姓名"
+                placeholder="请输入真实姓名"
+                value="{{newUser.name}}"
+                bind:change="onNameChange"
+                required
+              />
+            </view>
+            
+            
+            
+            <view class="form-item">
+              <t-input
+                label="手机号"
+                placeholder="请输入手机号"
+                value="{{newUser.phone}}"
+                bind:change="onPhoneChange"
+                type="number"
+              />
+            </view>
+            
+            <view class="form-item">
+              <view class="form-label">学院</view>
+              <view class="college-picker">
+                <picker 
+                  mode="selector" 
+                  range="{{departmentOptions}}" 
+                  range-key="label"
+                  value="{{collegeIndex}}" 
+                  bindchange="onCollegeChange"
+                >
+                  <view class="picker-content">
+                    <text wx:if="{{newUser.college}}">{{newUser.college}}</text>
+                    <text wx:else class="placeholder">请选择学院</text>
+                    <t-icon name="chevron-down" size="24rpx" />
+                  </view>
+                </picker>
+              </view>
+            </view>
+            
+            <view class="form-item">
+              <view class="form-label">角色</view>
+              <t-radio-group
+                value="{{newUser.role}}"
+                bind:change="onRoleChange"
+              >
+                <t-radio value="admin" label="管理员" />
+                <t-radio value="teacher" label="教师" />
+                <t-radio value="student" label="学生" />
+              </t-radio-group>
+            </view>
+            
+            <!-- 学生特有信息 -->
+            <block wx:if="{{newUser.role === 'student'}}">
+              <view class="form-item">
+                <view class="form-label">寝室号</view>
+                <t-input
+                  placeholder="请输入寝室号，如：39-101"
+                  value="{{newUser.dormitoryNumber}}"
+                  bind:change="onDormitoryNumberChange"
+                />
+              </view>
+              <view class="form-item">
+                <view class="form-label">学号</view>
+                <t-input
+                  placeholder="请输入学号"
+                  value="{{newUser.studentId}}"
+                  bind:change="onStudentIdChange"
+                />
+              </view>
+              <view class="form-item">
+                <view class="form-label">班级</view>
+                <t-input
+                  placeholder="请输入班级"
+                  value="{{newUser.className}}"
+                  bind:change="onClassNameChange"
+                />
+              </view>
+            <view class="form-item">
+              <view class="form-label">性别</view>
+              <t-radio-group value="{{newUser.gender}}" bind:change="onGenderChange">
+                <t-radio value="男" label="男" />
+                <t-radio value="女" label="女" />
+              </t-radio-group>
+            </view>
+            <view class="form-item">
+              <view class="form-label">入学年份</view>
+              <t-input
+                placeholder="例如：2023"
+                value="{{newUser.enrollmentYear}}"
+                bind:change="onEnrollmentYearChange"
+                type="number"
+                maxlength="4"
+              />
+            </view>
+            <view class="form-item">
+              <view class="form-label">身份</view>
+              <t-radio-group value="{{newUser.identity}}" bind:change="onIdentityChange">
+                <t-radio value="本科生" label="本科生" />
+                <t-radio value="研究生" label="研究生" />
+                <t-radio value="专升本" label="专升本" />
+                <t-radio value="第二学位" label="第二学位" />
+              </t-radio-group>
+            </view>
+            <view class="form-item">
+              <view class="form-label">特殊身份</view>
+              <t-checkbox-group bind:change="onSpecialIdentitiesChange" value="{{[newUser.isPartyMember ? 'party' : '', newUser.isCadre ? 'cadre' : '', newUser.isLeader ? 'leader' : '', newUser.isZlx ? 'zlx' : '']}}">
+                <t-checkbox value="party" label="党员" />
+                <t-checkbox value="cadre" label="学生干部" />
+                <t-checkbox value="leader" label="寝室长" />
+                <t-checkbox value="zlx" label="自理会干部" />
+              </t-checkbox-group>
+            </view>
+              <!-- <view class="form-item">
+                <view class="form-label">导员</view>
+                <view wx:if="{{newUser.teacherName}}" class="selected-teacher">
+                  <text>{{newUser.teacherName}}</text>
+                  <t-button size="small" theme="default" bind:tap="onSelectCounselor">更换导员</t-button>
+                </view>
+                <t-button wx:else size="small" theme="default" bind:tap="onSelectCounselor">选择导员</t-button>
+              </view> -->
+            </block>
+            
+            <!-- 教师特有信息 -->
+            <block wx:if="{{newUser.role === 'teacher'}}">
+              <view class="form-item">
+                <view class="form-label">工号</view>
+                <t-input
+                  placeholder="请输入工号"
+                  value="{{newUser.teacherId}}"
+                  bind:change="onTeacherIdChange"
+                />
+              </view>
+              <view class="form-item">
+                <view class="form-label">管理的班级</view>
+                <t-textarea
+                  placeholder="请输入管理的班级，多个班级请用逗号分隔"
+                  value="{{newUser.classes}}"
+                  bind:change="onClassesChange"
+                  maxlength="200"
+                  indicator
+                />
+              </view>
+            </block>
+            
+            
+          </view>
+          
+        </scroll-view>
+        
+        <!-- 操作按钮 -->
+        <view class="form-actions">
+          <t-button
+            theme="default"
+            size="large"
+            bind:tap="closeAddUser"
+          >
+            关闭
+          </t-button>
+          <t-button
+            theme="primary"
+            size="large"
+            bind:tap="saveUser"
+            loading="{{saving}}"
+          >
+            {{saving ? '提交中...' : '确定'}}
+          </t-button>
+        </view>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 重置密码弹窗 -->
+  <t-popup
+    visible="{{resetPasswordVisible}}"
+    placement="center"
+    bind:visible-change="onResetPasswordVisibleChange"
+  >
+    <view class="reset-password-popup">
+           <view class="popup-header">
+             <text class="popup-title">重置密码</text>
+           </view>
+      
+      <view class="reset-password-content">
+        <view class="reset-confirm-text">
+          <t-icon name="info-circle" theme="primary" size="32rpx" />
+          <text class="confirm-message">确认要重置该用户的密码吗？</text>
+        </view>
+        
+        <view class="reset-confirm-text">
+          <text class="confirm-message">系统会生成一次性临时密码，只在成功后显示一次。请当面告知用户，对方登录后必须先修改密码。</text>
+        </view>
+      </view>
+      
+      <view class="reset-password-actions">
+        <t-button theme="default" bind:tap="closeResetPassword">关闭</t-button>
+        <t-button theme="primary" bind:tap="confirmResetPassword">确认重置</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 登录历史弹窗 -->
+  <t-popup
+    visible="{{loginHistoryVisible}}"
+    placement="bottom"
+    bind:visible-change="onLoginHistoryVisibleChange"
+  >
+    <view class="login-history-popup">
+      <view class="popup-header">
+        <text class="popup-title">登录历史</text>
+      </view>
+      
+      <scroll-view class="login-history-content" scroll-y="{{true}}">
+        <t-cell-group wx:if="{{loginHistory.length > 0}}">
+          <t-cell
+            wx:for="{{loginHistory}}"
+            wx:key="id"
+            title="{{item.loginTimeFormatted}}"
+            description="{{item.ipAddress}} | {{item.location}}"
+            note="{{item.device}}"
+          >
+            <view slot="note">
+              <t-tag
+                theme="{{item.status === '成功' ? 'success' : 'danger'}}"
+                size="small"
+              >
+                {{item.status}}
+              </t-tag>
+            </view>
+          </t-cell>
+        </t-cell-group>
+        
+        <t-empty
+          wx:else
+          icon="time"
+          description="暂无登录记录"
+        />
+      </scroll-view>
+    </view>
+  </t-popup>
+
+  <!-- 批量操作弹窗 -->
+  <t-dialog
+    visible="{{batchOperationVisible}}"
+    title="批量操作"
+    confirm-btn="执行操作"
+    cancel-btn="关闭"
+    bind:confirm="confirmBatchOperation"
+    bind:cancel="closeBatchOperation"
+  >
+    <view class="batch-operation-content">
+      <view class="selected-users">
+        <text class="selected-title">已选择 {{selectedUsers.length}} 个用户</text>
+        <view class="selected-list">
+          <view
+            wx:for="{{selectedUsers}}"
+            wx:key="id"
+            class="selected-user"
+          >
+            <text>{{item.name}}</text>
+            <t-icon
+              name="close"
+              bind:tap="removeSelectedUser"
+              data-id="{{item.id}}"
+            />
+          </view>
+        </view>
+      </view>
+      
+      <view class="operation-options">
+        <t-radio-group
+          value="{{batchOperationType}}"
+          bind:change="onBatchOperationTypeChange"
+        >
+          <t-radio value="change_role" label="修改角色" />
+          <t-radio value="change_department" label="修改部门" />
+          <t-radio value="delete" label="删除用户" />
+        </t-radio-group>
+      </view>
+      
+      <view class="operation-params" wx:if="{{batchOperationType === 'change_role'}}">
+        <t-picker
+          value="{{batchNewRole}}"
+          options="{{roleOptions}}"
+          bind:change="onBatchNewRoleChange"
+        >
+          <t-input
+            placeholder="请选择新角色"
+            value="{{batchNewRole}}"
+            readonly
+            suffix-icon="chevron-down"
+          />
+        </t-picker>
+      </view>
+      
+      <view class="operation-params" wx:if="{{batchOperationType === 'change_department'}}">
+        <t-picker
+          value="{{batchNewDepartment}}"
+          options="{{departmentOptions}}"
+          bind:change="onBatchNewDepartmentChange"
+        >
+          <t-input
+            placeholder="请选择新部门"
+            value="{{batchNewDepartment}}"
+            readonly
+            suffix-icon="chevron-down"
+          />
+        </t-picker>
+      </view>
+      
+      <view class="warning-text" wx:if="{{batchOperationType === 'delete'}}">
+        <t-icon name="error-circle" />
+        <text>警告：删除操作不可恢复，请谨慎操作！</text>
+      </view>
+    </view>
+  </t-dialog>
+
+  <!-- 删除用户确认对话框 -->
+  <t-popup
+    visible="{{deleteUserVisible}}"
+    placement="center"
+    bind:visible-change="onDeleteUserVisibleChange"
+  >
+    <view class="delete-user-popup">
+           <view class="popup-header">
+             <text class="popup-title">删除用户</text>
+           </view>
+      
+        <view class="delete-user-content">
+          
+          <view class="delete-warning">
+            <t-icon name="error-circle" color="red" size="48rpx" />
+            <text class="warning-title">确认删除用户（{{selectedUser.name}}）？</text>
+            <text class="warning-text">此操作不可恢复，用户的所有数据将被永久删除。</text>
+          </view>
+          
+          <view class="delete-confirm-input">
+            <view class="input-label">请输入用户姓名以确认删除：</view>
+            <t-input
+              placeholder="请输入用户姓名"
+              value="{{deleteConfirmName}}"
+              bind:change="onDeleteConfirmNameChange"
+              error="{{deleteNameError}}"
+            />
+            <text class="error-text" wx:if="{{deleteNameError}}">{{deleteNameError}}</text>
+          </view>
+          
+        </view>
+      
+      <view class="delete-user-actions">
+        <t-button theme="default" bind:tap="cancelDeleteUser">关闭</t-button>
+        <t-button theme="danger" bind:tap="confirmDeleteUser">确认删除</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 批量导入弹窗 -->
+  <t-popup
+    visible="{{batchImportVisible}}"
+    placement="bottom"
+    bind:visible-change="onBatchImportVisibleChange"
+  >
+    <view class="batch-import-popup">
+      <view class="popup-header">
+        <text class="popup-title">批量导入用户</text>
+      </view>
+      
+      <view class="batch-import-content">
+        <!-- 步骤条 -->
+        <view class="import-steps">
+          <view class="step-item {{importStep >= 0 ? 'active' : ''}} {{importStep > 0 ? 'completed' : ''}}">
+            <view class="step-number">1</view>
+            <text class="step-text">选择文件</text>
+          </view>
+          <view class="step-line {{importStep > 0 ? 'active' : ''}}"></view>
+          <view class="step-item {{importStep >= 1 ? 'active' : ''}} {{importStep > 1 ? 'completed' : ''}}">
+            <view class="step-number">2</view>
+            <text class="step-text">导入用户</text>
+          </view>
+          <view class="step-line {{importStep > 1 ? 'active' : ''}}"></view>
+          <view class="step-item {{importStep >= 2 ? 'active' : ''}} {{importStep > 2 ? 'completed' : ''}}">
+            <view class="step-number">3</view>
+            <text class="step-text">关联寝室</text>
+          </view>
+        </view>
+        
+        <!-- 步骤一：选择文件 -->
+        <view class="import-step" wx:if="{{importStep === 0}}">
+          <view class="step-title">选择文件</view>
+          <view class="file-upload-area">
+            <t-button
+              theme="primary"
+              size="large"
+              icon="download"
+              bind:tap="downloadStudentTemplate"
+              class="template-btn"
+            >
+              下载Excel模板
+            </t-button>
+            <t-button
+              theme="default"
+              size="large"
+              icon="upload"
+              bind:tap="onSelectImportFile"
+              class="upload-btn"
+            >
+              选择Excel/CSV文件
+            </t-button>
+            <text class="file-tip">支持.xls、.xlsx、.csv格式文件</text>
+            <view class="file-preview" wx:if="{{importFiles.length > 0}}">
+              <t-icon name="file" size="48rpx" />
+              <text class="file-name">{{importFiles[0].name}}</text>
+            </view>
+          </view>
+          
+          <view class="import-instructions">
+            <view class="instruction-title">导入说明：</view>
+            <view class="instruction-item">1. 文件格式支持Excel(.xls/.xlsx)和CSV格式</view>
+            <view class="instruction-item">2. 第一行为表头，支持字段：姓名、手机号（必填）</view>
+            <view class="instruction-item">3. 其他可选字段：学号/工号、学院、角色、班级等</view>
+            <view class="instruction-item">4. 姓名和手机号为必填字段，不能为空</view>
+            <view class="instruction-item">5. 导入后账号尚未激活，没有统一密码，需逐人重置临时密码后才能登录</view>
+            <view class="instruction-item">6. 系统会自动校验数据并提示错误信息</view>
+          </view>
+        </view>
+        
+        <!-- 步骤二：确认导入 -->
+        <view class="import-step" wx:if="{{importStep === 1}}">
+          <view class="step-title">确认导入</view>
+          <view class="preview-summary">
+            <text>已选择文件：{{importFiles[0].name}}</text>
+            <text wx:if="{{!isPreview}}">共检测到 {{importPreviewData.length}} 条用户数据</text>
+            <text wx:else>共检测到 {{importTotal}} 条用户数据（显示前{{previewCount}}条预览）</text>
+          </view>
+          
+          <scroll-view class="data-preview" scroll-y="{{true}}" style="height: 300rpx;">
+            <view class="preview-item" wx:for="{{importPreviewData}}" wx:key="index">
+              <text>{{item.name}} - {{item.phone}}</text>
+              <text wx:if="{{item.role}}">({{item.role}})</text>
+            </view>
+          </scroll-view>
+          
+          <view class="preview-warning">
+            <t-icon name="error-circle" />
+            <text>请确认数据无误后再执行导入操作</text>
+          </view>
+
+          <view class="import-progress" wx:if="{{importProgress.running}}">
+            <view class="progress-header">
+              <text>导入进度：{{importProgress.current}} / {{importProgress.total}}（{{importProgress.percent}}%）</text>
+            </view>
+            <t-progress percentage="{{importProgress.percent}}" theme="success" trackColor="#f0f0f0" />
+          </view>
+        </view>
+        
+        <!-- 步骤三：关联寝室 -->
+        <view class="import-step" wx:if="{{importStep === 2}}">
+          <view class="step-title">关联寝室信息</view>
+          <view class="dormitory-sync-info">
+            <view class="sync-summary">
+              <text class="summary-title">用户导入完成！</text>
+              <text class="summary-detail">共成功导入 {{importResult.importedCount}} 个用户</text>
+              <text class="summary-detail">这些账号没有统一密码，需逐人重置临时密码后才能登录</text>
+              <text class="summary-detail" wx:if="{{importResult.errorCount > 0}}">其中 {{importResult.errorCount}} 个用户导入失败</text>
+            </view>
+            
+            <view class="sync-description">
+              <t-icon name="info-circle" theme="primary" size="32rpx" />
+              <text>现在需要为导入的学生用户关联寝室信息，系统将自动创建或更新寝室记录。</text>
+            </view>
+            
+            <view class="dormitory-progress" wx:if="{{dormitorySyncProgress.running}}">
+              <view class="progress-header">
+                <text>寝室关联进度：{{dormitorySyncProgress.current}} / {{dormitorySyncProgress.total}}（{{dormitorySyncProgress.percent}}%）</text>
+              </view>
+              <t-progress percentage="{{dormitorySyncProgress.percent}}" theme="primary" trackColor="#f0f0f0" />
+              <view class="progress-detail">
+                <text>正在处理第 {{dormitorySyncProgress.currentBatch}} 批学生数据...</text>
+              </view>
+            </view>
+            
+            <view class="sync-result" wx:if="{{dormitorySyncResult}}">
+              <view class="result-success" wx:if="{{dormitorySyncResult.success}}">
+                <t-icon name="check-circle" theme="success" size="48rpx" />
+                <text class="result-title">寝室关联完成！</text>
+                <text class="result-detail">学生寝室信息已关联完成</text>
+              </view>
+              <view class="result-error" wx:else>
+                <t-icon name="error-circle" theme="danger" size="48rpx" />
+                <text class="result-title">寝室关联失败</text>
+                <text class="result-detail">{{dormitorySyncResult.message}}</text>
+              </view>
+            </view>
+            
+          </view>
+        </view>
+      </view>
+      
+      <view class="import-actions">
+        <t-button
+          theme="default"
+          size="large"
+          bind:tap="closeBatchImport"
+        >
+          关闭
+        </t-button>
+        <t-button
+          theme="primary"
+          size="large"
+          bind:tap="confirmImport"
+          wx:if="{{importStep === 1}}"
+          disabled="{{importProgress.running}}"
+        >
+          确认导入
+        </t-button>
+        <t-button
+          theme="primary"
+          size="large"
+          bind:tap="startDormitorySync"
+          wx:if="{{importStep === 2 && !dormitorySyncProgress.running && !dormitorySyncResult}}"
+        >
+          开始关联寝室
+        </t-button>
+        <t-button
+          theme="success"
+          size="large"
+          bind:tap="completeBatchImport"
+          wx:if="{{importStep === 2 && dormitorySyncResult && dormitorySyncResult.success}}"
+        >
+          完成导入
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 批量关联学生弹窗 -->
+  <t-popup
+    visible="{{batchAssociateStudentsVisible}}"
+    placement="bottom"
+    bind:visible-change="onBatchAssociateStudentsVisibleChange"
+  >
+    <view class="batch-associate-students-popup">
+      <view class="popup-header">
+        <text class="popup-title">批量关联学生</text>
+      </view>
+      
+      <view class="batch-associate-students-content">
+        <!-- 步骤条 -->
+        <view class="associate-steps">
+          <view class="step-item {{associateStep >= 0 ? 'active' : ''}} {{associateStep > 0 ? 'completed' : ''}}">
+            <view class="step-number">1</view>
+            <text class="step-text">关联学生</text>
+          </view>
+          <view class="step-line {{associateStep > 0 ? 'active' : ''}}"></view>
+          <view class="step-item {{associateStep >= 1 ? 'active' : ''}} {{associateStep > 1 ? 'completed' : ''}}">
+            <view class="step-number">2</view>
+            <text class="step-text">关联寝室</text>
+          </view>
+        </view>
+        
+        <!-- 步骤一：关联学生 -->
+        <view class="associate-step" wx:if="{{associateStep === 0}}">
+          <view class="step-title">关联学生</view>
+          <view class="instructions">
+            <text class="instruction-title">操作说明：</text>
+            <text class="instruction-item">1. 请在下方文本框中粘贴学生手机号</text>
+            <text class="instruction-item">2. 每行输入一个手机号</text>
+            <text class="instruction-item">3. 系统将为这些学生关联当前教师</text>
+          </view>
+          
+          <view class="phone-input-area">
+            <t-textarea
+              placeholder="请输入学生手机号，每行输入一个手机号"
+              value="{{studentPhoneNumbers}}"
+              bind:change="onStudentPhoneNumbersChange"
+              maxlength="-1"
+              indicator="{{false}}"
+              autosize="{{true}}"
+              style="height: 300rpx;"
+            />
+          </view>
+          
+          <!-- 进度条 -->
+          <view class="progress-section" wx:if="{{associateProgress.running}}">
+            <view class="progress-info">
+              <text class="progress-text">正在关联学生...</text>
+              <text class="progress-percent">{{associateProgress.percent}}%</text>
+            </view>
+            <t-progress 
+              percent="{{associateProgress.percent}}" 
+              status="{{associateProgress.percent === 100 ? 'success' : 'active'}}"
+            />
+            <view class="progress-detail">
+              <text>已处理: {{associateProgress.current}} / {{associateProgress.total}}</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 步骤二：关联寝室 -->
+        <view class="associate-step" wx:if="{{associateStep === 1}}">
+          <view class="step-title">关联寝室</view>
+          <view class="instructions">
+            <text class="instruction-title">操作说明：</text>
+            <text class="instruction-item">1. 系统将自动为这些学生的寝室添加辅导员信息</text>
+            <text class="instruction-item">2. 支持一个寝室多个辅导员的情况</text>
+            <text class="instruction-item">3. 辅导员信息将以对象数组形式存储</text>
+          </view>
+          
+          <!-- 进度条 -->
+          <view class="progress-section" wx:if="{{dormitoryAssociateProgress.running}}">
+            <view class="progress-info">
+              <text class="progress-text">正在关联寝室...</text>
+              <text class="progress-percent">{{dormitoryAssociateProgress.percent}}%</text>
+            </view>
+            <t-progress 
+              percent="{{dormitoryAssociateProgress.percent}}" 
+              status="{{dormitoryAssociateProgress.percent === 100 ? 'success' : 'active'}}"
+            />
+            <view class="progress-detail">
+              <text>已处理: {{dormitoryAssociateProgress.current}} / {{dormitoryAssociateProgress.total}}</text>
+            </view>
+          </view>
+          
+          <!-- 完成状态 -->
+          <view class="completion-status" wx:if="{{associateCompleted}}">
+            <t-icon name="check-circle" color="#00a870" size="48rpx" />
+            <text class="completion-text">关联完成！</text>
+            <view class="completion-details">
+              <text>成功关联学生: {{associateResult.studentsCount}} 人</text>
+              <text>成功关联寝室: {{associateResult.dormitoriesCount}} 个</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <view class="associate-actions">
+        <t-button
+          theme="default"
+          size="large"
+          bind:tap="closeBatchAssociateStudents"
+        >
+          关闭
+        </t-button>
+        <t-button
+          wx:if="{{associateStep === 0}}"
+          theme="primary"
+          size="large"
+          bind:tap="startAssociateStudents"
+          loading="{{associateProgress.running}}"
+        >
+          开始关联
+        </t-button>
+        <t-button
+          wx:if="{{associateStep === 1 && !associateCompleted}}"
+          theme="primary"
+          size="large"
+          bind:tap="startAssociateDormitories"
+          loading="{{dormitoryAssociateProgress.running}}"
+        >
+          关联寝室
+        </t-button>
+        <t-button
+          wx:if="{{associateCompleted}}"
+          theme="success"
+          size="large"
+          bind:tap="closeBatchAssociateStudents"
+        >
+          完成
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
+
+</view>

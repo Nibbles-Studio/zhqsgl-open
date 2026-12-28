@@ -1,0 +1,563 @@
+<!-- 检查详情页面 -->
+<view class="inspection-detail-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="检查详情"
+    left-arrow
+    bind:left-click="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <t-loading theme="dots" size="large" text="加载中..." />
+  </view>
+
+  <!-- 详情内容 -->
+  <scroll-view class="detail-content" scroll-y wx:if="{{!loading && inspectionDetail}}">
+    <!-- 检查元数据 -->
+    <view class="section">
+      <view class="section-title">
+        <t-icon name="home" size="36rpx" />
+        <text>检查信息</text>
+      </view>
+      <view class="meta-content">
+        <view class="dormitory-header">
+          <view class="dormitory-number">{{inspectionDetail.dormitoryNumber}}</view>
+          <view class="dormitory-meta">
+            {{inspectionDetail.building}}号楼 {{inspectionDetail.floor}}层 · {{(inspectionDetail.studentNames && inspectionDetail.studentNames.length) || 0}}人
+          </view>
+        </view>
+        <view class="meta-info-list">
+          <view class="meta-info-item">
+            <view class="meta-label">检查员</view>
+            <view class="meta-value">{{inspectionDetail.inspector || '未知'}}</view>
+          </view>
+          <view class="meta-info-item">
+            <view class="meta-label">检查时间</view>
+            <view class="meta-value">{{inspectionDetail.inspectionTimeFormatted || inspectionDetail.inspectionTime}}</view>
+          </view>
+          <view class="meta-info-item" wx:if="{{inspectionDetail.rectification && inspectionDetail.rectification.deadline}}">
+            <view class="meta-label">整改截止时间</view>
+            <view class="meta-value">{{inspectionDetail.rectification.deadlineFormatted || inspectionDetail.rectification.deadline}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 顺利结束提示（无问题标签） -->
+    <view class="success-card" wx:if="{{!inspectionDetail.issues || inspectionDetail.issues.length === 0}}">
+      <t-icon name="check-circle" size="64rpx" />
+      <text class="success-text">顺利结束查寝</text>
+    </view>
+
+    <!-- 需要整改（有问题标签，且未审核通过） -->
+    <view 
+      class="need-rect-card" 
+      wx:if="{{inspectionDetail.issues && inspectionDetail.issues.length > 0 && (!inspectionDetail.rectification || inspectionDetail.rectification.status !== 'approved')}}"
+    >
+      <t-icon name="error-circle" size="64rpx" />
+      <text class="need-rect-text">需要整改</text>
+    </view>
+
+    <!-- 已整改完毕（有问题标签，且审核通过） -->
+    <view 
+      class="rectified-card" 
+      wx:if="{{inspectionDetail.issues && inspectionDetail.issues.length > 0 && inspectionDetail.rectification && inspectionDetail.rectification.status === 'approved'}}"
+    >
+      <t-icon name="check-circle" size="64rpx" />
+      <text class="rectified-text">已完成整改</text>
+    </view>
+    <!-- 评分制移除：不展示总分与星级 -->
+
+    <!-- 学生信息 -->
+    <view class="section">
+      <view class="section-title">
+        <t-icon name="user" size="36rpx" />
+        <text>学生信息</text>
+      </view>
+      <view class="student-grid-4col">
+        <view 
+          class="student-card-item" 
+          wx:for="{{inspectionDetail.studentNames}}" 
+          wx:for-index="index"
+          wx:key="index"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 已移除检查项目详情展示 -->
+
+    <!-- 发现问题 -->
+    <view class="section" wx:if="{{inspectionDetail.issues.length > 0}}">
+      <view class="section-title">
+        <t-icon name="error-circle" size="36rpx" />
+        <text>发现问题</text>
+      </view>
+      <view class="issues-list">
+        <view class="issue-card" wx:for="{{inspectionDetail.issues}}" wx:key="id">
+          <view class="issue-header">
+            <t-tag theme="{{item.severity === 'warning' ? 'warning' : 'danger'}}" size="small">{{item.name}}</t-tag>
+            <view class="issue-status {{item.resolved ? 'resolved' : 'pending'}}">
+              {{item.resolved ? '已解决' : '待解决'}}
+            </view>
+          </view>
+          <view class="issue-description" wx:if="{{item.description}}">
+            {{item.description}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 检查照片 -->
+    <view class="section" wx:if="{{inspectionDetail.photos && inspectionDetail.photos.length > 0}}">
+      <view class="section-title">
+        <t-icon name="camera" size="36rpx" />
+        <text>检查照片</text>
+        <view class="section-edit-btn" bind:tap="showPhotoEditDialog">
+          <t-icon name="edit" size="32rpx" color="#0052d9" />
+          <text>编辑</text>
+        </view>
+      </view>
+      <view class="photos-grid">
+        <view class="photo-item" wx:for="{{inspectionDetail.photos}}" wx:key="index">
+          <image 
+            src="{{item.url || item.fileID || item}}" 
+            mode="aspectFill"
+            data-index="{{index}}"
+            bind:tap="previewPhoto"
+          />
+          <view class="photo-description" wx:if="{{item.description}}">
+            {{item.description}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 总体备注 -->
+    <view class="section">
+      <view class="section-title">
+        <t-icon name="article" size="36rpx" />
+        <text>总体备注</text>
+        <view class="section-edit-btn" bind:tap="showNotesEditDialog">
+          <t-icon name="edit" size="32rpx" color="#0052d9" />
+          <text>编辑</text>
+        </view>
+      </view>
+      <view class="notes-content" wx:if="{{inspectionDetail.overallNotes}}">
+        {{inspectionDetail.overallNotes}}
+      </view>
+      <view class="notes-content notes-empty" wx:else>
+        <text class="empty-text">暂无备注</text>
+      </view>
+    </view>
+
+    <!-- 整改信息 -->
+    <view class="section" wx:if="{{inspectionDetail.issues && inspectionDetail.issues.length > 0}}">
+      <view class="section-title">
+        <t-icon name="edit" size="36rpx" />
+        <text>整改信息</text>
+        <view class="rectification-status" wx:if="{{inspectionDetail.rectification}}">
+          <t-tag 
+            theme="{{inspectionDetail.rectification.status === 'approved' ? 'success' : inspectionDetail.rectification.status === 'completed' ? 'primary' : 'warning'}}" 
+            size="small"
+          >
+            {{inspectionDetail.rectification.status === 'approved' ? '已审核通过' : inspectionDetail.rectification.status === 'completed' ? '待审核' : '待整改'}}
+          </t-tag>
+        </view>
+        <view class="rectification-status" wx:else>
+          <t-tag theme="warning" size="small">待整改</t-tag>
+        </view>
+      </view>
+      
+      <!-- 整改状态卡片 -->
+      <view class="rectification-card">
+        <!-- 有整改信息时显示 -->
+        <view wx:if="{{inspectionDetail.rectification}}">
+          <view class="rectification-info">
+            <view class="info-item" wx:if="{{inspectionDetail.rectification.rectificationTimeFormatted}}">
+              <view class="info-label">
+                <t-icon name="time" size="24rpx" color="#999" />
+                <text>提交时间</text>
+              </view>
+              <text class="info-value">{{inspectionDetail.rectification.rectificationTimeFormatted}}</text>
+            </view>
+            
+            <view class="info-item" wx:if="{{inspectionDetail.rectification.rectificationContent}}">
+              <view class="info-label">
+                <t-icon name="chat" size="24rpx" color="#999" />
+                <text>整改说明</text>
+              </view>
+              <view class="info-value description-text">{{inspectionDetail.rectification.rectificationContent}}</view>
+            </view>
+          </view>
+        
+        <!-- 整改照片 -->
+        <view class="rectification-photos" wx:if="{{inspectionDetail.rectification.rectificationPhotos && inspectionDetail.rectification.rectificationPhotos.length > 0}}">
+          <view class="photos-header">
+            <t-icon name="image" size="32rpx" color="#ff9800" />
+            <text class="photos-title">整改照片</text>
+            <text class="photos-count">({{inspectionDetail.rectification.rectificationPhotos.length}}张)</text>
+          </view>
+          <view class="photos-grid">
+            <view 
+              class="photo-item" 
+              wx:for="{{inspectionDetail.rectification.rectificationPhotos}}" 
+              wx:key="index"
+              data-index="{{index}}"
+              bind:tap="previewRectificationPhoto"
+            >
+              <image 
+                src="{{item.url || item.fileID}}" 
+                mode="aspectFill"
+                class="photo-image"
+              />
+              <view class="photo-overlay">
+                <t-icon name="zoom-in" size="24rpx" color="#fff" />
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 审核结果 -->
+        <view class="review-result" wx:if="{{inspectionDetail.rectification.status === 'approved'}}">
+          <view class="review-header">
+            <t-icon name="check-circle-filled" size="32rpx" color="#00a870" />
+            <text class="review-title">整改审核通过</text>
+          </view>
+          <view class="review-info" wx:if="{{inspectionDetail.rectification.reviewNotes}}">
+            <view class="review-label">
+              <t-icon name="chat" size="24rpx" color="#00a870" />
+              <text>审核备注</text>
+            </view>
+            <text class="review-notes">{{inspectionDetail.rectification.reviewNotes}}</text>
+          </view>
+          <view class="review-time" wx:if="{{inspectionDetail.rectification.reviewedAtFormatted}}">
+            <view class="review-label">
+              <t-icon name="time" size="24rpx" color="#00a870" />
+              <text>审核时间</text>
+            </view>
+            <text class="review-time-text">{{inspectionDetail.rectification.reviewedAtFormatted}}</text>
+          </view>
+        </view>
+        
+          <!-- 审核操作按钮 -->
+          <view class="review-actions" wx:if="{{inspectionDetail.rectification.status === 'completed'}}">
+            <t-button 
+              theme="primary" 
+              size="large" 
+              bind:tap="showReviewDialog"
+              class="review-btn"
+            >
+              审核整改
+            </t-button>
+          </view>
+        </view>
+        
+        <!-- 没有整改信息时显示 -->
+        <view wx:else class="no-rectification-info">
+          <view class="no-rectification-content">
+            <t-icon name="info-circle" size="64rpx" color="#999" />
+            <text class="no-rectification-text">学生尚未提交整改信息</text>
+            <text class="no-rectification-desc">请等待学生提交整改照片和说明</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 历史记录 -->
+    <view class="section" wx:if="{{inspectionDetail.history.length > 0}}">
+      <view class="section-title">
+        <t-icon name="time" size="36rpx" />
+        <text>历史记录</text>
+      </view>
+      <view class="history-list">
+        <view class="history-item" wx:for="{{inspectionDetail.history}}" wx:key="index">
+          <!-- 第一行：日期（靠左）和检查人（靠右） -->
+          <view class="history-header">
+            <view class="history-date">{{item.dateFormatted || item.date}}</view>
+            <view class="history-inspector">{{item.inspector}}</view>
+          </view>
+          <!-- 第二行：问题标签（如果没有问题则省略） -->
+          <view class="history-issues" wx:if="{{item.issues && item.issues.length > 0}}">
+            <t-tag 
+              wx:for="{{item.issues}}" 
+              wx:key="index" 
+              wx:for-item="issue" 
+              theme="{{issue.severity === 'warning' ? 'warning' : 'danger'}}" 
+              variant="light" 
+              size="small"
+              style="margin-right: 8rpx; margin-top: 8rpx;"
+            >
+              {{issue.name || issue}}
+            </t-tag>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-section" wx:if="{{inspectionDetail.issues && inspectionDetail.issues.length > 0}}">
+      <!-- 学生提交整改入口：有问题标签，且未审核通过（未提交或被驳回） -->
+      <t-button wx:if="{{userRole === 'student' && (!inspectionDetail.rectification || inspectionDetail.rectification.reviewStatus === 'rejected' || inspectionDetail.rectification.status === 'rejected')}}" theme="primary" icon="tools" block bind:tap="showRectificationDialog" size="large">
+        提交整改
+      </t-button>
+      <!-- 教师审核入口：有提交等待审核（兼容 reviewStatus/pending 与 status/submitted） -->
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 编辑弹窗 -->
+  <t-popup visible="{{showEditDialog}}" placement="bottom" bind:visible-change="cancelEdit">
+    <view class="edit-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">编辑检查记录</view>
+        <t-icon name="close" size="48rpx" bind:tap="cancelEdit" />
+      </view>
+      
+      <scroll-view class="dialog-content" scroll-y>
+        <!-- 问题状态编辑 -->
+        <view class="edit-section" wx:if="{{editForm.issues.length > 0}}">
+          <view class="edit-title">问题状态</view>
+          <view class="edit-issues">
+            <view class="edit-issue-item" wx:for="{{editForm.issues}}" wx:key="id">
+              <view class="issue-info">
+                <t-tag theme="danger" size="small">{{item.name}}</t-tag>
+              </view>
+              <t-switch 
+                value="{{item.resolved}}" 
+                data-issue-id="{{item.id}}"
+                bind:change="toggleIssueResolved"
+              />
+            </view>
+          </view>
+        </view>
+
+        <!-- 总体备注编辑 -->
+        <view class="edit-section">
+          <view class="edit-title">总体备注</view>
+          <t-textarea 
+            value="{{editForm.overallNotes}}" 
+            placeholder="请输入总体备注和建议"
+            maxlength="500"
+            data-field="overallNotes"
+            bind:change="onEditFormChange"
+          />
+        </view>
+      </scroll-view>
+
+      <view class="dialog-footer">
+        <t-button theme="default" bind:tap="cancelEdit">取消</t-button>
+        <t-button theme="primary" bind:tap="saveEdit">保存修改</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 审核弹窗 -->
+  <t-popup visible="{{showReviewDialog}}" placement="bottom" bind:visible-change="cancelReview">
+    <view class="review-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">
+          <t-icon name="edit" size="32rpx" color="#ff9800" />
+          <text>整改审核</text>
+        </view>
+        <t-icon name="close" size="40rpx" color="#999" bind:tap="cancelReview" />
+      </view>
+      
+      <scroll-view class="dialog-content" scroll-y>
+        <!-- 审核结果选择 -->
+        <view class="review-section">
+          <view class="section-title">
+            <t-icon name="check-circle" size="28rpx" color="#666" />
+            <text>审核结果</text>
+          </view>
+          <view class="radio-group">
+            <view class="radio-item approved {{reviewForm.status === 'approved' ? 'selected' : ''}}" bind:tap="selectApproved">
+              <view class="radio-content">
+                <t-icon 
+                  name="{{reviewForm.status === 'approved' ? 'check-circle-filled' : 'circle'}}" 
+                  size="48rpx" 
+                  color="{{reviewForm.status === 'approved' ? '#00a870' : '#c5c5c5'}}" 
+                />
+                <view class="radio-text">
+                  <text class="radio-label">通过整改</text>
+                  <text class="radio-desc">整改符合要求，予以通过</text>
+                </view>
+              </view>
+              <view class="radio-indicator" wx:if="{{reviewForm.status === 'approved'}}">
+                <t-icon name="check" size="24rpx" color="#00a870" />
+              </view>
+            </view>
+            
+            <view class="radio-item rejected {{reviewForm.status === 'rejected' ? 'selected' : ''}}" bind:tap="selectRejected">
+              <view class="radio-content">
+                <t-icon 
+                  name="{{reviewForm.status === 'rejected' ? 'check-circle-filled' : 'circle'}}" 
+                  size="48rpx" 
+                  color="{{reviewForm.status === 'rejected' ? '#e34d59' : '#c5c5c5'}}" 
+                />
+                <view class="radio-text">
+                  <text class="radio-label">驳回整改</text>
+                  <text class="radio-desc">整改不符合要求，需要重新整改</text>
+                </view>
+              </view>
+              <view class="radio-indicator" wx:if="{{reviewForm.status === 'rejected'}}">
+                <t-icon name="close" size="24rpx" color="#e34d59" />
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 审核备注 -->
+        <view class="review-section">
+          <view class="section-title">
+            <t-icon name="chat" size="28rpx" color="#666" />
+            <text>审核备注</text>
+            <text class="optional-text">（可选）</text>
+          </view>
+          <t-textarea 
+            value="{{reviewForm.notes}}" 
+            placeholder="请输入审核意见或建议..." 
+            maxlength="200" 
+            bind:change="onReviewNotesChange"
+            class="review-textarea"
+            auto-height
+          />
+          <view class="char-count">{{reviewForm.notes.length}}/200</view>
+        </view>
+      </scroll-view>
+      
+      <view class="dialog-footer">
+        <t-button 
+          theme="default" 
+          size="large" 
+          bind:tap="cancelReview"
+          class="cancel-btn"
+        >
+          取消
+        </t-button>
+        <t-button 
+          theme="primary" 
+          size="large" 
+          bind:tap="submitReview"
+          class="submit-btn"
+          disabled="{{!reviewForm.status}}"
+        >
+          提交审核
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 提交整改弹窗（搬迁自整改详情） -->
+  <t-popup visible="{{showRectificationDialog}}" placement="bottom" bind:visible-change="closeRectificationDialog">
+    <view class="submit-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">提交整改</view>
+        <t-icon name="close" size="48rpx" bind:tap="closeRectificationDialog" />
+      </view>
+      <view class="dialog-content">
+        <view class="edit-section">
+          <view class="edit-title">整改说明</view>
+          <t-textarea value="{{rectificationForm.content}}" placeholder="请输入整改内容说明..." maxlength="500" indicator bind:change="onRectificationContentChange" bind:blur="onRectificationContentChange" auto-height />
+        </view>
+        <view class="edit-section">
+          <view class="edit-title">整改照片</view>
+          <!-- 图片上传提示 -->
+          <view class="photo-upload-tip">
+            <text class="tip-text">请勿选择原图上传！</text>
+          </view>
+          <view class="upload-photos">
+            <view class="photo-grid">
+              <view class="photo-item" wx:for="{{rectificationForm.photos}}" wx:key="index">
+                <image src="{{item.url}}" mode="aspectFill" lazy-load="true" show-menu-by-longpress="true" binderror="onImageError" data-index="{{index}}" />
+                <view class="photo-delete" bind:tap="deleteRectificationPhoto" data-index="{{index}}">
+                  <t-icon name="close" size="32rpx" color="#fff" />
+                </view>
+              </view>
+              <view class="photo-add" bind:tap="addRectificationPhoto" wx:if="{{rectificationForm.photos.length < 9}}">
+                <t-icon name="add" size="64rpx" color="#999" />
+                <text>添加照片</text>
+              </view>
+            </view>
+            <text class="photo-tip">最多可上传9张照片</text>
+          </view>
+        </view>
+      </view>
+      <view class="dialog-footer">
+        <t-button theme="light" bind:tap="closeRectificationDialog" size="large">取消</t-button>
+        <t-button theme="primary" bind:tap="submitRectificationInDetail" size="large">提交整改</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 照片编辑弹窗（从下往上） -->
+  <t-popup visible="{{showPhotoEditDialog}}" placement="bottom" bind:visible-change="cancelPhotoEdit">
+    <view class="photo-edit-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">编辑检查照片</view>
+        <t-icon name="close" size="48rpx" bind:tap="cancelPhotoEdit" />
+      </view>
+      
+      <scroll-view class="dialog-content" scroll-y>
+        <view class="edit-photos-section">
+          <view class="edit-title">检查照片</view>
+          <view class="photo-upload-tip">
+            <text class="tip-text">请勿选择原图上传！</text>
+          </view>
+          <view class="upload-photos">
+            <view class="photo-grid">
+              <view class="photo-item" wx:for="{{editingPhotos}}" wx:key="index">
+                <image 
+                  src="{{item.url || item.fileID || item}}" 
+                  mode="aspectFill" 
+                  lazy-load="true" 
+                  show-menu-by-longpress="true"
+                />
+                <view class="photo-delete" bind:tap="deleteEditingPhoto" data-index="{{index}}">
+                  <t-icon name="close" size="32rpx" color="#fff" />
+                </view>
+              </view>
+              <view class="photo-add" bind:tap="addEditingPhoto" wx:if="{{editingPhotos.length < 9}}">
+                <t-icon name="add" size="64rpx" color="#999" />
+                <text>添加照片</text>
+              </view>
+            </view>
+            <text class="photo-tip">最多可上传9张照片</text>
+          </view>
+        </view>
+      </scroll-view>
+      
+      <view class="dialog-footer">
+        <t-button theme="default" bind:tap="cancelPhotoEdit" size="large">取消</t-button>
+        <t-button theme="primary" bind:tap="savePhotoEdit" size="large">保存</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 总体备注编辑对话框 -->
+  <t-dialog
+    visible="{{showNotesEditDialog}}"
+    title="编辑总体备注"
+    bind:confirm="saveNotesEdit"
+    bind:cancel="cancelNotesEdit"
+    confirm-btn="保存"
+    cancel-btn="取消"
+  >
+    <view slot="content" class="notes-edit-content">
+      <t-textarea 
+        value="{{editingNotes}}" 
+        placeholder="请输入总体备注和建议"
+        maxlength="500"
+        indicator
+        bind:change="onNotesEditChange"
+        auto-height
+      />
+    </view>
+  </t-dialog>
+</view>

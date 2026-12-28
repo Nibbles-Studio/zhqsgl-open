@@ -1,0 +1,151 @@
+<!-- 学生寝室页面 - TDesign规范版 -->
+<view class="dormitory-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="我的寝室"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 寝室信息卡片 -->
+  <view class="dormitory-card">
+    <view class="dormitory-info">
+      <view class="dormitory-details">
+        <view class="dormitory-number">{{dormitoryInfo.number || '未分配'}}</view>
+        <view class="dormitory-college">{{dormitoryInfo.college || '未设置学院'}}</view>
+      </view>
+      <view class="dormitory-status">
+        <t-tag 
+          class="status-tag" 
+          theme="{{dormitoryInfo.status === 'good' ? 'success' : 'danger'}}" 
+          variant="light"
+        >
+          {{dormitoryInfo.statusText || '正常'}}
+        </t-tag>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 寝室统计数据 -->
+  <view class="stats-section">
+    <view class="stats-card">
+      <view class="stats-item">
+        <view class="stats-value">{{dormitoryInfo.lastInspectionDate || '无'}}</view>
+        <view class="stats-label">最近检查</view>
+      </view>
+      <view class="stats-divider"></view>
+      <view class="stats-item">
+        <view class="stats-value">{{dormitoryInfo.problemCount || 0}}</view>
+        <view class="stats-label">整改问题</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 寝室成员 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">寝室成员</text>
+    </view>
+    <t-cell-group>
+      <block wx:if="{{members && members.length > 0}}">
+        <t-cell 
+          wx:for="{{members}}" 
+          wx:key="id"
+          title="{{item.name}}"
+          description="学号：{{item.studentId}}"
+          bind:click="viewMemberDetail"
+          data-member="{{item}}"
+          
+        >
+          <view slot="left-icon" class="user-icon-wrapper">
+            <t-icon name="user" size="32rpx" color="#ffffff" />
+          </view>
+          <view slot="note" class="member-note">
+            <!-- <t-tag size="small" theme="{{item.isLeader ? 'danger' : 'default'}}" variant="light">
+              {{item.isLeader ? '室长' : '成员'}}
+            </t-tag> -->
+            <t-tag wx:if="{{item.isPartyMember}}" size="small" theme="success" variant="light">
+              党员
+            </t-tag>
+            <t-tag wx:if="{{item.isCadre}}" size="small" theme="primary" variant="light">
+              学生干部
+            </t-tag>
+            <t-tag wx:if="{{item.isZlx}}" size="small" theme="danger" variant="light">
+              自理会干部
+            </t-tag>
+          </view>
+        </t-cell>
+      </block>
+      <t-empty wx:else description="暂无成员信息" />
+    </t-cell-group>
+  </view>
+
+  <!-- 整改通知 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">整改通知</text>
+    </view>
+    <t-cell-group>
+      <block wx:if="{{dormitoryInfo.rectifications && dormitoryInfo.rectifications.length > 0}}">
+        <t-cell 
+          wx:for="{{dormitoryInfo.rectifications}}" 
+          wx:key="id"
+          title="{{item.title}}"
+          description="通知日期: {{item.createTime}}"
+          bind:click="viewRectificationDetail"
+          data-rectification="{{item}}"
+          arrow
+          hover
+        >
+          <t-tag 
+            slot="note" 
+            size="small"
+            theme="{{item.statusTheme}}"
+            variant="light"
+          >
+            {{item.statusText}}
+          </t-tag>
+        </t-cell>
+      </block>
+      <t-empty wx:else description="暂无整改通知" />
+    </t-cell-group>
+  </view>
+
+  <!-- 检查记录 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">检查记录</text>
+    </view>
+    <t-cell-group>
+      <block wx:if="{{dormitoryInfo.inspections && dormitoryInfo.inspections.length > 0}}">
+        <t-cell 
+          wx:for="{{dormitoryInfo.inspections}}" 
+          wx:key="id"
+          title="{{item.title}}"
+          description="检查时间：{{item.inspectionTime}}"
+          bind:click="viewInspectionDetail"
+          data-inspection="{{item}}"
+          arrow
+        >
+          <t-tag 
+            slot="note" 
+            size="small"
+            theme="{{item.statusTheme}}"
+            variant="light"
+          >
+            {{item.statusText}}
+          </t-tag>
+        </t-cell>
+      </block>
+      <t-empty wx:else description="暂无检查记录" />
+    </t-cell-group>
+  </view>
+
+  <!-- 底部安全区域的空白占位 -->
+
+  <!-- 底部安全区域 -->
+  <view class="footer-safe-area"></view>
+</view>
+
+<!-- 底部导航栏 -->
+<student-tabbar current="home"></student-tabbar>

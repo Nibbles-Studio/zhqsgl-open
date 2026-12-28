@@ -1,0 +1,61 @@
+<!-- 学生个人信息页面 - TDesign规范版 -->
+<view class="user-info-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="个人信息"
+    left-arrow
+    bind:left-click="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <view class="info-section">
+    <t-cell-group title="基本信息">
+      <t-cell title="姓名" note="{{userInfo.name}}" />
+      <t-cell title="学号" note="{{userInfo.studentId}}" />
+      <t-cell title="性别" note="{{userInfo.gender || '未设置'}}" />
+      <t-cell title="手机号" note="{{userInfo.phone || '未设置'}}" />
+    </t-cell-group>
+  </view>
+
+  <view class="info-section">
+    <t-cell-group title="学籍信息">
+      <t-cell title="所属班级" note="{{userInfo.className || userInfo.class || '未设置'}}" />
+      <t-cell title="入学年份" note="{{userInfo.enrollmentYear || '未设置'}}" />
+      <t-cell title="身份" note="{{userInfo.identityText || '本科生'}}" />
+      <t-cell title="辅导员" note="{{userInfo.teacherName || '未分配'}}" />
+    </t-cell-group>
+  </view>
+
+  <view class="info-section">
+    <t-cell-group title="宿舍信息">
+      <t-cell title="宿舍楼" note="{{userInfo.buildingNumber || userInfo.building || '未分配'}} 号楼" />
+      <t-cell title="寝室号" note="{{userInfo.dormitoryNumber || userInfo.dormitory || '未分配'}}" />
+    </t-cell-group>
+  </view>
+
+  <!-- 取消学院/专业编辑对话框 -->
+
+  <!-- 班级选择对话框 -->
+  <t-dialog
+    visible="{{showClassDialog}}"
+    title="修改所属班级"
+    confirm-btn="确定"
+    cancel-btn="取消"
+    bind:confirm="confirmClass"
+    bind:cancel="cancelClass"
+  >
+    <view slot="content" class="dialog-content">
+      <t-input
+        value="{{tempClass}}"
+        placeholder="请输入所属班级"
+        bind:change="onClassInput"
+        borderless
+        clearable
+        focus="{{showClassDialog}}"
+      />
+    </view>
+  </t-dialog>
+
+  
+</view>

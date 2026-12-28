@@ -1,0 +1,343 @@
+<!-- 管理员查寝任务分配页面 -->
+<view class="assign-inspection-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="查寝任务"
+    left-arrow
+    bind:go-back="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 操作按钮区 -->
+  <view class="action-section">
+    <t-button theme="warning" size="large" bind:tap="downloadTemplate" icon="download">
+      下载模板
+    </t-button>
+    <t-button theme="primary" size="large" bind:tap="uploadFile" icon="upload">
+      上传任务
+    </t-button>
+  </view>
+
+  <!-- 统计卡片 -->
+  <!-- <view class="statistics-section">
+    <view class="stat-card">
+      <view class="stat-value">{{statistics.total}}</view>
+      <view class="stat-label">总批次</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-value" style="color: #0052d9;">{{statistics.assigned}}</view>
+      <view class="stat-label">进行中</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-value" style="color: #00a870;">{{statistics.completed}}</view>
+      <view class="stat-label">已完成</view>
+    </view>
+  </view> -->
+
+  <!-- 批次列表 -->
+  <view class="tasks-section">
+    <view class="section-title">已分配任务列表</view>
+    
+    <!-- Tab 筛选 -->
+    <view class="tabs-wrapper">
+      <t-tabs 
+        value="{{statusFilter}}" 
+        bind:change="onTabChange"
+        theme="line"
+        space-evenly="{{true}}"
+      >
+        <t-tab-panel label="全部({{statistics.total}})" value="all" />
+        <t-tab-panel label="进行中({{statistics.assigned}})" value="assigned" />
+        <t-tab-panel label="已完成({{statistics.completed}})" value="completed" />
+      </t-tabs>
+    </view>
+    
+    <!-- 下拉刷新包裹内容区域 -->
+    <t-pull-down-refresh
+      value="{{refreshing}}"
+      bind:refresh="onPullDownRefresh"
+      loading-props="{{pullDownRefreshProps.loadingProps}}"
+      loading-texts="{{pullDownRefreshProps.loadingTexts}}"
+      max-bar-height="80"
+      background="#f5f5f5"
+    >
+      <t-loading wx:if="{{loading}}" theme="dots" size="large" text="加载中..." />
+      
+      <view wx:elif="{{batches.length === 0}}" class="empty-state">
+        <t-empty description="暂无批次" />
+      </view>
+      
+      <view wx:else class="batch-list">
+      <view 
+        class="batch-item" 
+        wx:for="{{batches}}" 
+        wx:key="batchId"
+        bind:tap="showBatchDetail"
+        data-batch-id="{{item.batchId}}"
+        data-batch-name="{{item.batchName}}"
+      >
+        <view class="batch-header">
+          <view class="batch-name">{{item.batchName}}</view>
+          <view class="batch-progress-text">{{item.progressText}}</view>
+        </view>
+        
+        <view class="batch-progress">
+          <t-progress 
+            percentage="{{item.completionRate}}" 
+            theme="plump"
+            color="#0052D9"
+          />
+        </view>
+        
+        <view class="batch-stats">
+          <t-tag theme="primary" size="small">进行中 {{item.assignedCount}}</t-tag>
+          <t-tag theme="success" size="small">已完成 {{item.completedCount}}</t-tag>
+          <t-tag theme="danger" size="small">已撤回 {{item.revokedCount}}</t-tag>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分页 -->
+    <view wx:if="{{totalPages > 1}}" class="pagination">
+      <t-button 
+        size="small" 
+        disabled="{{currentPage === 1}}"
+        bind:tap="onPageChange"
+        data-current="{{currentPage - 1}}"
+      >
+        上一页
+      </t-button>
+      <text class="page-info">{{currentPage}} / {{totalPages}}</text>
+      <t-button 
+        size="small"
+        disabled="{{currentPage === totalPages}}"
+        bind:tap="onPageChange"
+        data-current="{{currentPage + 1}}"
+      >
+        下一页
+      </t-button>
+    </view>
+  </t-pull-down-refresh>
+</view>
+
+  <!-- 预览弹窗 -->
+  <t-popup visible="{{showPreview}}" placement="bottom" close-on-overlay-click="{{false}}">
+    <view class="preview-container">
+      <!-- 分配进度 -->
+      <view wx:if="{{showAssigning}}" class="assigning-progress">
+        <t-loading theme="dots" text="{{assignProgressText}}" size="32rpx" />
+        <t-progress percentage="{{assignProgressValue}}" theme="plump" />
+      </view>
+      
+      <!-- 预览头部 -->
+      <view class="preview-header">
+        <view class="preview-title">数据预览 (共{{uploadedTasks.length}}条)</view>
+        <t-icon name="close" size="48rpx" bind:tap="closePreview" />
+      </view>
+
+      <!-- 表格容器 -->
+      <scroll-view class="preview-table-container" scroll-y enable-flex>
+        <view class="preview-table">
+          <!-- 表头 -->
+          <view class="table-header">
+            <view class="table-cell header-cell cell-index">序号</view>
+            <view class="table-cell header-cell cell-studentid">学号</view>
+            <view class="table-cell header-cell cell-name">姓名</view>
+            <view class="table-cell header-cell cell-dorm">寝室号</view>
+          </view>
+          
+          <!-- 表格内容 -->
+          <view class="table-body">
+            <view class="table-row" wx:for="{{previewDisplayTasks}}" wx:key="index">
+              <view class="table-cell cell-index">
+                {{(previewCurrentPage - 1) * previewPageSize + index + 1}}
+              </view>
+              <view class="table-cell cell-studentid">{{item.studentId}}</view>
+              <view class="table-cell cell-name">{{item.studentName}}</view>
+              <view class="table-cell cell-dorm">{{item.dormitoryNumber}}</view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 分页控制 -->
+      <view wx:if="{{previewTotalPages > 1}}" class="preview-pagination">
+        <t-button 
+          size="small" 
+          theme="default"
+          variant="outline"
+          disabled="{{previewCurrentPage === 1}}"
+          bind:tap="previewPrevPage"
+        >
+          上一页
+        </t-button>
+        <text class="pagination-info">{{previewCurrentPage}} / {{previewTotalPages}}</text>
+        <t-button 
+          size="small"
+          theme="default"
+          variant="outline"
+          disabled="{{previewCurrentPage === previewTotalPages}}"
+          bind:tap="previewNextPage"
+        >
+          下一页
+        </t-button>
+      </view>
+
+      <!-- 底部按钮 -->
+      <view class="preview-footer">
+        <t-button theme="default" bind:tap="closePreview">取消</t-button>
+        <t-button theme="primary" bind:tap="submitAssignment">确认分配 ({{uploadedTasks.length}}条)</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 编辑弹窗 -->
+  <t-dialog
+    visible="{{editingIndex !== -1}}"
+    title="编辑任务"
+    confirm-btn="保存"
+    cancel-btn="取消"
+    bind:confirm="saveEdit"
+    bind:cancel="cancelEdit"
+  >
+    <view class="edit-form" wx:if="{{editingTask}}">
+      <t-input
+        label="学号"
+        value="{{editingTask.studentId}}"
+        bind:change="onEditInput"
+        data-field="studentId"
+      />
+      <t-input
+        label="姓名"
+        value="{{editingTask.studentName}}"
+        bind:change="onEditInput"
+        data-field="studentName"
+      />
+      <t-input
+        label="寝室号"
+        value="{{editingTask.dormitoryNumber}}"
+        bind:change="onEditInput"
+        data-field="dormitoryNumber"
+      />
+    </view>
+  </t-dialog>
+
+  <!-- 撤回确认弹窗 -->
+  <t-dialog
+    visible="{{showRevokeDialog}}"
+    title="确认撤回任务"
+    content="确定要撤回该查寝任务吗？学生将收到撤回通知。"
+    confirm-btn="确认撤回"
+    cancel-btn="取消"
+    bind:confirm="confirmRevoke"
+    bind:cancel="cancelRevoke"
+  />
+
+  <!-- 批次详情弹窗 -->
+  <t-popup 
+    visible="{{showDetailPopup}}" 
+    placement="bottom"
+    bind:visible-change="onDetailPopupChange"
+  >
+    <view class="detail-container">
+      <view class="detail-header">
+        <view class="detail-title">{{currentBatchInfo.batchName}}</view>
+        <view class="detail-subtitle">未完成人员列表</view>
+      </view>
+      
+      <!-- 人员撤回折叠面板 -->
+      <view class="batch-revoke-panel">
+        <view class="batch-revoke-panel-header" bind:tap="toggleBatchRevokePanel">
+          <view class="batch-revoke-panel-title">
+            <t-icon name="user-clear" size="32rpx" color="#ff6b35" />
+            <text class="batch-revoke-panel-title-text">人员批量撤回</text>
+          </view>
+          <t-icon 
+            name="{{showBatchRevokePanel ? 'chevron-up' : 'chevron-down'}}" 
+            size="32rpx" 
+            color="#999" 
+          />
+        </view>
+        
+        <view class="batch-revoke-panel-content {{showBatchRevokePanel ? 'show' : ''}}">
+          <view class="batch-revoke-tip">请输入需要撤回的学生学号（10位数字）</view>
+          <view class="batch-revoke-input-row">
+            <input 
+              class="batch-revoke-input"
+              type="number"
+              maxlength="10"
+              placeholder="请输入学号"
+              value="{{batchRevokeEmployeeId}}"
+              bind:input="onBatchRevokeEmployeeIdInput"
+            />
+            <t-button 
+              theme="danger" 
+              size="medium"
+              bind:tap="confirmBatchRevoke"
+              class="batch-revoke-submit-btn"
+            >
+              确认撤回
+            </t-button>
+          </view>
+          <view class="batch-revoke-note">
+            <t-icon name="info-circle" size="28rpx" color="#ff6b35" />
+            <text>撤回后，该学生在当前批次的所有查寝任务将被取消</text>
+          </view>
+        </view>
+      </view>
+      
+      <scroll-view 
+        class="detail-task-list" 
+        scroll-y
+        style="max-height: 60vh;"
+      >
+        <view wx:if="{{currentBatchTasks.length === 0}}" class="detail-empty">
+          <t-empty description="暂无未完成任务" />
+        </view>
+        
+        <view wx:else class="swipe-list">
+          <t-swipe-cell
+            wx:for="{{currentBatchTasks}}" 
+            wx:key="_id"
+            right-width="{{120}}"
+          >
+            <view class="detail-task-item">
+              <view class="detail-task-info">
+                <view class="detail-task-name">{{item.studentName}}</view>
+                <view class="detail-task-dorm">寝室：{{item.dormitoryNumber}}</view>
+              </view>
+              <t-tag 
+                theme="{{item.status === 'assigned' ? 'primary' : 'danger'}}"
+                size="small"
+              >
+                {{item.status === 'assigned' ? '进行中' : '已超期'}}
+              </t-tag>
+            </view>
+            <view slot="right" class="swipe-action">
+              <view 
+                class="swipe-revoke-btn" 
+                bind:tap="onSwipeRevokeTask" 
+                data-task="{{item}}"
+              >
+                撤回
+              </view>
+            </view>
+          </t-swipe-cell>
+        </view>
+      </scroll-view>
+      
+      <view class="detail-footer">
+        <t-button 
+          theme="primary" 
+          size="large" 
+          block
+          bind:tap="closeDetailPopup"
+        >
+          关闭
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
+
+</view>

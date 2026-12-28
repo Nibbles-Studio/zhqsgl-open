@@ -1,0 +1,10 @@
+{
+  "name": "getDormitoryTagsPaginated",
+  "version": "1.0.0",
+  "description": "分页获取寝室标签数据",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

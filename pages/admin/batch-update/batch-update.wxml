@@ -1,0 +1,284 @@
+<!-- 批量更新系统数据页面 -->
+<view class="batch-update-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="批量更新"
+    background="#0052d9"
+    color="#ffffff"
+    left-arrow
+    bind:left-click="goBack"
+  />
+
+  <!-- 功能标签页 -->
+  <t-tabs value="{{activeTab}}" bind:change="onTabChange" theme="line">
+     <t-tab-panel value="identity" label="批量更新身份">
+       <!-- 批量更新学生特殊身份 -->
+       <view class="tab-content">
+         <!-- 输入表单卡片 -->
+        <view class="form-card">
+          <view class="card-header">
+            <view class="card-title">学生信息输入</view>
+          </view>
+          <view class="form-content">
+            <view class="form-item">
+              <view class="form-label">学生学号</view>
+              <view class="form-description">请输入要更新的学生学号，多个学号请用换行分隔</view>
+              <t-textarea
+                placeholder="请输入学生学号，每行一个"
+                value="{{studentIds}}"
+                bind:change="onStudentIdsChange"
+                indicator
+                style="min-height: 200rpx; margin-top: 16rpx;"
+              />
+            </view>
+            
+            <view class="form-item">
+              <view class="form-label">特殊身份选择</view>
+              <view class="form-description">选择要为学生添加的特殊身份</view>
+              <view class="identity-options">
+                <t-checkbox-group value="{{selectedIdentities}}" bind:change="onIdentityChange">
+                  <t-checkbox value="party" label="党员" />
+                  <t-checkbox value="cadre" label="学生干部" />
+                  <t-checkbox value="leader" label="寝室长" />
+                  <t-checkbox value="zlx" label="自理会干部" />
+                </t-checkbox-group>
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 操作按钮卡片 -->
+        <view class="action-card">
+          <t-button
+            theme="primary"
+            size="large"
+            block
+            bind:tap="updateStudentIdentities"
+            loading="{{updatingIdentities}}"
+          >
+            {{updatingIdentities ? '更新中...' : '批量更新身份'}}
+          </t-button>
+          
+          <!-- 进度显示 -->
+          <view class="progress-section" wx:if="{{updatingIdentities}}">
+            <view class="progress-info">
+              <text class="progress-text">正在处理第 {{batchProgress.current}} 批，共 {{Math.ceil(batchProgress.total / 10)}} 批</text>
+            </view>
+            <view class="progress-stats">
+              <text class="stat-item success">成功: {{batchProgress.completed}}</text>
+              <text class="stat-item failed">失败: {{batchProgress.failed}}</text>
+              <text class="stat-item total">总计: {{batchProgress.total}}</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 更新结果卡片 -->
+        <view class="result-card" wx:if="{{identityUpdateResult}}">
+          <view class="card-header">
+            <view class="card-icon">
+              <t-icon name="check-circle" size="48rpx" color="#00a870" />
+            </view>
+            <view class="card-title">更新结果</view>
+          </view>
+          <view class="result-content">
+            <view class="result-stats">
+              <view class="stat-item success">
+                <view class="stat-number">{{identityUpdateResult.successCount}}</view>
+                <view class="stat-label">成功更新</view>
+              </view>
+              <view class="stat-item error">
+                <view class="stat-number">{{identityUpdateResult.failedCount}}</view>
+                <view class="stat-label">更新失败</view>
+              </view>
+              <view class="stat-item warning">
+                <view class="stat-number">{{identityUpdateResult.notFoundCount}}</view>
+                <view class="stat-label">未找到用户</view>
+              </view>
+            </view>
+            
+            <view wx:if="{{identityUpdateResult.failedDetails.length > 0}}" class="error-details">
+              <view class="error-title">失败详情</view>
+              <view class="error-list">
+                <view wx:for="{{identityUpdateResult.failedDetails}}" wx:key="index" class="error-item">
+                  <view class="error-student">
+                    <t-tag theme="danger" size="small">{{item.studentId}}</t-tag>
+                    <text class="student-name">{{item.name}}</text>
+                  </view>
+                  <text class="error-text">{{item.error}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </t-tab-panel>
+    
+     <t-tab-panel value="dormitory" label="批量调换寝室">
+       <!-- 批量调换寝室 -->
+       <view class="tab-content">
+         <!-- 文件导入卡片 -->
+         <view class="form-card">
+           <view class="card-header">
+             <view class="card-title">Excel文件导入</view>
+           </view>
+           <view class="form-content">
+             <view class="form-item">
+               <view class="form-label">选择Excel文件</view>
+               <view class="form-description">请选择包含学生信息的Excel文件进行导入</view>
+               
+               <!-- 文件上传区域 -->
+               <view class="upload-area" bind:tap="chooseExcelFile">
+                 <view wx:if="{{!selectedFile}}" class="upload-placeholder">
+                   <t-icon name="upload" size="64rpx" color="#d1d5db" />
+                   <view class="upload-text">点击选择Excel文件</view>
+                   <view class="upload-hint">支持.xlsx、.xls格式</view>
+                 </view>
+                 <view wx:else class="upload-success">
+                   <t-icon name="check-circle" size="48rpx" color="#00a870" />
+                   <view class="file-info">
+                     <view class="file-name">{{selectedFile.name}}</view>
+                     <view class="file-size">{{selectedFile.size}}</view>
+                   </view>
+                   <t-button size="small" theme="default" bind:tap="removeFile">
+                     重新选择
+                   </t-button>
+                 </view>
+               </view>
+               
+               <!-- 解析结果预览 -->
+               <view wx:if="{{parsedData.length > 0}}" class="data-preview">
+                 <view class="preview-title">数据预览（前5条）</view>
+                 <view class="preview-table">
+                   <view class="table-header">
+                     <view class="table-cell">姓名</view>
+                     <view class="table-cell">手机号</view>
+                     <view class="table-cell">学号</view>
+                     <view class="table-cell">原寝室号</view>
+                     <view class="table-cell">现寝室号</view>
+                   </view>
+                   <view wx:for="{{previewData}}" wx:key="index" class="table-row">
+                     <view class="table-cell">{{item.name}}</view>
+                     <view class="table-cell">{{item.phone}}</view>
+                     <view class="table-cell">{{item.studentId}}</view>
+                     <view class="table-cell">{{item.oldDormitory}}</view>
+                     <view class="table-cell">{{item.newDormitory}}</view>
+                   </view>
+                 </view>
+                 <view class="preview-summary">共解析到 {{parsedData.length}} 条数据</view>
+               </view>
+             </view>
+           </view>
+         </view>
+         
+         <!-- 下载模板按钮 -->
+         <view class="action-card">
+           <t-button
+             theme="default"
+             size="large"
+             bind:tap="downloadExcelTemplate"
+             block
+             icon="download"
+           >
+             下载Excel模板
+           </t-button>
+         </view>
+         
+         <!-- 格式说明卡片 -->
+         <view class="help-card">
+           <view class="card-header">
+             <view class="card-icon">
+               <t-icon name="help-circle" size="48rpx" color="#faad14" />
+             </view>
+             <view class="card-title">Excel格式要求</view>
+           </view>
+           <view class="help-content">
+             <view class="help-item">
+               <t-icon name="check" size="24rpx" color="#00a870" />
+               <text>Excel文件必须包含以下列：姓名、手机号、学号、原寝室号、现寝室号</text>
+             </view>
+             <view class="help-item">
+               <t-icon name="check" size="24rpx" color="#00a870" />
+               <text>第一行必须是列标题，数据从第二行开始</text>
+             </view>
+             <view class="help-item">
+               <t-icon name="check" size="24rpx" color="#00a870" />
+               <text>寝室号格式：楼栋-房间号（如：39-101）</text>
+             </view>
+             <view class="help-item">
+               <t-icon name="check" size="24rpx" color="#00a870" />
+               <text>支持.xlsx和.xls格式文件</text>
+             </view>
+           </view>
+         </view>
+        
+        <!-- 批量调换按钮 -->
+        <view class="action-card">
+          <t-button
+            theme="primary"
+            size="large"
+            block
+            bind:tap="updateDormitories"
+            loading="{{updatingDormitories}}"
+            disabled="{{!parsedData.length}}"
+          >
+            {{updatingDormitories ? '更新中...' : '批量调换寝室'}}
+          </t-button>
+        </view>
+        
+        <!-- 更新结果卡片 -->
+        <view class="result-card" wx:if="{{dormitoryUpdateResult}}">
+          <view class="card-header">
+            <view class="card-icon">
+              <t-icon name="check-circle" size="48rpx" color="#00a870" />
+            </view>
+            <view class="card-title">更新结果</view>
+          </view>
+          <view class="result-content">
+            <view class="result-stats">
+              <view class="stat-item success">
+                <view class="stat-number">{{dormitoryUpdateResult.successCount}}</view>
+                <view class="stat-label">成功调换</view>
+              </view>
+              <view class="stat-item error">
+                <view class="stat-number">{{dormitoryUpdateResult.failedCount}}</view>
+                <view class="stat-label">调换失败</view>
+              </view>
+              <view class="stat-item warning">
+                <view class="stat-number">{{dormitoryUpdateResult.tagsToDelete.length}}</view>
+                <view class="stat-label">需要删除标签</view>
+              </view>
+            </view>
+            
+            <view wx:if="{{dormitoryUpdateResult.failedDetails.length > 0}}" class="error-details">
+              <view class="error-title">失败详情</view>
+              <view class="error-list">
+                <view wx:for="{{dormitoryUpdateResult.failedDetails}}" wx:key="index" class="error-item">
+                  <t-tag theme="danger" size="small">{{item.name}}</t-tag>
+                  <text class="error-text">{{item.error}}</text>
+                </view>
+              </view>
+            </view>
+            
+            <view wx:if="{{dormitoryUpdateResult.tagsToDelete.length > 0}}" class="tags-to-delete">
+              <view class="tags-title">需要删除的寝室标签</view>
+              <view class="tags-list">
+                <view wx:for="{{dormitoryUpdateResult.tagsToDelete}}" wx:key="index" class="tag-item">
+                  <t-tag theme="warning" size="small">{{item.dormitoryNumber}} - {{item.tagType}}</t-tag>
+                </view>
+              </view>
+              <t-button
+                theme="danger"
+                size="medium"
+                bind:tap="confirmDeleteTags"
+                style="margin-top: 16rpx;"
+              >
+                <t-icon name="delete" size="32rpx" />
+                确认删除标签
+              </t-button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </t-tab-panel>
+  </t-tabs>
+</view>

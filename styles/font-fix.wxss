@@ -1,0 +1,21 @@
+/* TDesign字体修复 */
+
+/* 禁用外部字体加载，使用系统字体 */
+.t-icon {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif !important;
+}
+
+/* 为TDesign组件提供字体回退 */
+.t-button, .t-input, .t-textarea, .t-picker, .t-radio, .t-checkbox {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif !important;
+}
+
+/* 图标字体回退处理 */
+[class*="t-icon-"] {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+/* 网络错误时的样式处理 */
+.font-load-error {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}

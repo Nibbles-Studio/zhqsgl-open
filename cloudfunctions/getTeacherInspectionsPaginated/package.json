@@ -1,0 +1,10 @@
+{
+  "name": "getTeacherInspectionsPaginated",
+  "version": "1.0.0",
+  "description": "分页获取教师检查记录数据",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

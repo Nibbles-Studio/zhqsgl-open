@@ -1,0 +1,78 @@
+<!-- 管理端 - 批量导出 - TDesign规范版 -->
+<view class="export-container">
+  <!-- 顶部导航 -->
+  <t-navbar 
+    title="批量导出" 
+    background="#0052d9"
+    color="#ffffff"
+    left-arrow
+    bind:go-back="onBack"
+  />
+  
+  <!-- 主要内容区域 -->
+  <view class="main-content">
+    <!-- 查寝记录导出 -->
+    <view class="filter-section">
+      <view class="section-header">
+        <text class="section-title">查寝记录导出</text>
+      </view>
+      <t-cell-group theme="card">
+        <t-cell title="时间范围" arrow hover bind:tap="showDatePicker">
+          <view slot="description">{{dateRange || '选择时间范围'}}</view>
+          <t-icon name="calendar" slot="left-icon" color="#0052d9" />
+        </t-cell>
+        <t-cell title="下载表格" hover bind:tap="exportExcel">
+          <view slot="description">导出查寝记录为Excel文件</view>
+          <t-icon name="file-excel" slot="left-icon" color="#059669" />
+        </t-cell>
+      </t-cell-group>
+    </view>
+  </view>
+  
+  <!-- 日期选择器弹出层 -->
+  <t-popup visible="{{datePickerVisible}}" bind:visible-change="onDatePickerVisibleChange" placement="bottom">
+    <view class="popup-container">
+      <view class="popup-header">
+        <view class="popup-header-left" bind:tap="cancelDatePicker">取消</view>
+        <view class="popup-title">选择时间范围</view>
+        <view class="popup-header-right" bind:tap="confirmDatePicker">确定</view>
+      </view>
+      <t-tabs value="{{datePickerTab}}" bind:change="onDatePickerTabChange">
+        <t-tab-panel label="快捷" value="quick">
+          <view style="padding: 24rpx; display: flex; flex-wrap: wrap; gap: 16rpx;">
+            <t-tag shape="round" theme="primary" variant="light" bind:tap="setQuickRange" data-range="today">今日</t-tag>
+            <t-tag shape="round" theme="primary" variant="light" bind:tap="setQuickRange" data-range="7d">近7天</t-tag>
+            <t-tag shape="round" theme="primary" variant="light" bind:tap="setQuickRange" data-range="30d">近30天</t-tag>
+            <t-tag shape="round" theme="primary" variant="light" bind:tap="setQuickRange" data-range="thisMonth">本月</t-tag>
+          </view>
+        </t-tab-panel>
+        
+        <t-tab-panel label="自定义" value="custom">
+          <view style="padding: 24rpx;">
+            <view style="display: flex; gap: 24rpx;">
+              <view style="flex:1;">
+                <view style="font-size: 26rpx; color: #666; margin-bottom: 12rpx;">开始日期</view>
+                <picker mode="date" value="{{customStartDate}}" end="{{today}}" bindchange="onCustomStartChange">
+                  <view class="custom-picker">{{customStartDate || '请选择开始日期'}}</view>
+                </picker>
+              </view>
+              <view style="flex:1;">
+                <view style="font-size: 26rpx; color: #666; margin-bottom: 12rpx;">结束日期</view>
+                <picker mode="date" value="{{customEndDate}}" start="{{customStartDate || undefined}}" end="{{today}}" bindchange="onCustomEndChange">
+                  <view class="custom-picker">{{customEndDate || '请选择结束日期'}}</view>
+                </picker>
+              </view>
+            </view>
+            <view style="display:flex; gap:16rpx; margin-top: 20rpx;">
+              <t-button theme="primary" size="small" disabled="{{!(customStartDate && customEndDate)}}" bind:tap="applyCustomRange">应用</t-button>
+              <t-button size="small" variant="outline" bind:tap="resetCustomRange">重置</t-button>
+            </view>
+            <view style="font-size: 24rpx; color:#999; margin-top: 12rpx;">选择开始与结束日期后点击"应用"以更新数据</view>
+          </view>
+        </t-tab-panel>
+      </t-tabs>
+    </view>
+  </t-popup>
+
+</view>
+

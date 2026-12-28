@@ -1,0 +1,56 @@
+<!-- 使用帮助页面 - TDesign规范版 -->
+<view class="help-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="使用帮助"
+    left-arrow
+    bind:left-click="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <view class="help-header">
+    <view class="help-banner">
+      <view class="banner-content">
+        <view class="banner-left">
+          <t-icon name="help-circle" size="80rpx" color="#0052d9" />
+          <view class="banner-text">
+            <view class="banner-title">使用帮助与反馈</view>
+            <view class="banner-subtitle">常见问题解答</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="faq-section">
+    <t-collapse defaultValue="{{defaultExpandItems}}" expandMutex="{{true}}">
+      <block wx:for="{{faqList}}" wx:key="index">
+        <t-collapse-panel header="{{item.title}}" value="{{index}}">
+          <view class="faq-content">{{item.content}}</view>
+        </t-collapse-panel>
+      </block>
+    </t-collapse>
+  </view>
+
+
+  <view class="tips-section">
+    <t-cell-group title="使用提示">
+      <view class="tips-content">
+        <view class="tip-item">
+          <t-icon name="check-circle" color="#0052d9" size="48rpx" />
+          <text>定期了解宿舍问题，及时整改</text>
+        </view>
+        <view class="tip-item">
+          <t-icon name="check-circle" color="#0052d9" size="48rpx" />
+          <text>上报问题时提供清晰的非原图照片</text>
+        </view>
+        <view class="tip-item">
+          <t-icon name="check-circle" color="#0052d9" size="48rpx" />
+          <text>学生干部支持被分配查寝任务，支持学生自理</text>
+        </view>
+      </view>
+    </t-cell-group>
+  </view>
+
+</view>

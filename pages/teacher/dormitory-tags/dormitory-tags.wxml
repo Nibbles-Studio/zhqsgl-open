@@ -1,0 +1,463 @@
+<!-- 寝室标记管理页面 -->
+<wxs module="tagUtils" src="./dormitory-tags.wxs"></wxs>
+<view class="dormitory-tags-container">
+  <!-- 顶部导航栏 - 黑色常规字体 -->
+  <t-navbar
+    title="寝室标记管理"
+    left-arrow
+    bind:left-click="goBack"
+    background="#ffffff"
+    color="#333333"
+  />
+  
+  <!-- 搜索和操作栏 -->
+
+  <view class="action-bar">
+    <t-button theme="primary" size="small" bind:tap="addTag">
+      <view class="button-content">
+        <t-icon name="add" size="32rpx" />
+        <text>添加标记</text>
+      </view>
+    </t-button>
+
+    <t-button theme="default" size="small" bind:tap="showBatchMenu">
+      <view class="button-content">
+        <t-icon name="setting" size="32rpx" />
+        <text>批量管理</text>
+      </view>
+    </t-button>
+  </view>
+
+  <view class="search-bar">
+    <t-search 
+      value="{{searchKeyword}}" 
+      placeholder="搜索寝室号或标记类型"
+      bind:change="onSearchChange"
+      bind:submit="onSearch"
+      bind:clear="onSearchClear"
+    />
+  </view>
+
+  <!-- 筛选标签 -->
+  <view class="filter-tabs">
+    <view class="tab-item {{currentFilter === 'all' ? 'active' : ''}}" bind:tap="switchFilter" data-filter="all">
+      全部
+    </view>
+    <view class="tab-item {{currentFilter === 'warning' ? 'active' : ''}}" bind:tap="switchFilter" data-filter="warning">
+      预警 ({{statistics.warningTags}})
+    </view>
+    <view class="tab-item {{currentFilter === 'party' ? 'active' : ''}}" bind:tap="switchFilter" data-filter="party">
+      党员 ({{statistics.partyTags}})
+    </view>
+    <view class="tab-item {{currentFilter === 'cadre' ? 'active' : ''}}" bind:tap="switchFilter" data-filter="cadre">
+      干部 ({{statistics.cadreTags}})
+    </view>
+  </view>
+
+
+  <!-- 标记列表 -->
+  <view class="tags-list">
+    <t-cell-group wx:if="{{filteredTags.length > 0}}">
+      <t-cell
+        wx:for="{{currentPageTags}}"
+        wx:key="id"
+        title="{{item.dormitoryNumber}}"
+        description="{{item.description}}"
+        arrow
+        hover
+        bind:tap="viewTagDetail"
+        data-tag="{{item}}"
+        data-id="{{item.id}}"
+      >
+        <view slot="left-icon" class="tag-icon {{item.tags && item.tags.length > 0 ? item.tags[0].type : 'normal'}}">
+          <t-icon name="{{item.tags && item.tags.length > 0 ? tagUtils.getTagIcon(item.tags[0]) : 'home'}}" size="48rpx" />
+        </view>
+        <view slot="note" class="tag-labels">
+          <view class="multiple-tags">
+            <t-tag 
+              wx:for="{{item.tags}}"
+              wx:key="name"
+              wx:for-item="tag"
+              theme="{{tag.type === 'warning' ? 'danger' : tag.type === 'special' ? 'success' : 'primary'}}" 
+              size="small"
+            >
+              {{tag.name}}
+            </t-tag>
+          </view>
+          <!-- <view class="tag-time">{{item.updateTime || item.createTime || '未知'}}</view> -->
+        </view>
+      </t-cell>
+    </t-cell-group>
+    
+    <!-- 加载更多 -->
+    <view class="load-more-section" wx:if="{{hasMoreTags}}">
+      <view class="load-more" bind:tap="loadMoreTags">
+        <t-loading wx:if="{{loadingMoreTags}}" theme="dots" size="small" />
+        <text wx:else>加载更多</text>
+      </view>
+    </view>
+    
+    <!-- 没有更多数据 -->
+    <view class="no-more" wx:if="{{!hasMoreTags && currentPageTags.length > 0}}">
+      <text>已显示全部标记</text>
+    </view>
+
+    <!-- 空状态 -->
+    <t-empty wx:if="{{filteredTags.length === 0 && !loading}}" 
+      icon="tag" 
+      description="{{searchKeyword ? '未找到相关标记' : '暂无寝室标记'}}"
+    >
+      <t-button wx:if="{{!searchKeyword}}" theme="primary" bind:tap="addTag">
+        添加寝室标记
+      </t-button>
+    </t-empty>
+
+    <!-- 加载状态已移除，不显示初始化加载状态 -->
+  </view>
+
+  <!-- 添加标记弹窗 -->
+  <t-popup visible="{{showAddDialog}}" placement="center" bind:visible-change="onAddDialogChange">
+    <view class="add-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">{{editingTag ? '编辑标记' : '添加标记'}}</view>
+      </view>
+      <scroll-view scroll-y class="dialog-content">
+        <view class="form-item">
+          <view class="form-label">寝室号</view>
+          <view class="dormitory-input-wrapper">
+            <t-input 
+              value="{{formData.dormitoryNumber}}" 
+              placeholder="请输入寝室号"
+              bind:change="onFormChange"
+              data-field="dormitoryNumber"
+              class="dormitory-input"
+            />
+            <view class="search-icon" bind:tap="searchDormitoryMembers">
+              <t-icon name="search" size="32rpx" color="#1976d2" />
+            </view>
+          </view>
+        </view>
+
+        <!-- 寝室成员信息确认 -->
+        <view class="form-item" wx:if="{{dormitoryMembers.length > 0}}">
+          <view class="form-label">寝室成员信息确认</view>
+          <view class="members-confirm">
+            <view class="members-list">
+              <view 
+                class="member-item" 
+                wx:for="{{dormitoryMembers}}" 
+                wx:key="id"
+              >
+                <view class="member-avatar">
+                  <t-icon name="user" size="32rpx" color="#666" />
+                </view>
+                <view class="member-info">
+                  <view class="member-name">{{item.name || '未知姓名'}}</view>
+                  <view class="member-details">
+                    <text wx:if="{{item.studentId}}">学号：{{item.studentId}}</text>
+                  </view>
+                </view>
+                <view class="member-tags" wx:if="{{item.isLeader || item.isPartyMember || item.isCadre}}">
+                  <t-tag wx:if="{{item.isLeader}}" size="small" theme="danger" variant="light">寝室长</t-tag>
+                  <t-tag wx:if="{{item.isPartyMember}}" size="small" theme="success" variant="light">党员</t-tag>
+                  <t-tag wx:if="{{item.isCadre}}" size="small" theme="primary" variant="light">学生干部</t-tag>
+                </view>
+              </view>
+            </view>
+            <view class="members-summary">
+              <text>共 {{dormitoryMembers.length}} 名成员</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 寝室不存在提示 -->
+        <view class="form-item" wx:if="{{formData.dormitoryNumber && dormitoryMembers.length === 0 && !loadingMembers}}">
+          <view class="error-message">
+            <t-icon name="error-circle" size="32rpx" color="#ff4d4f" />
+            <text>未找到该寝室的成员信息，请检查寝室号是否正确</text>
+          </view>
+        </view>
+
+        <!-- 加载中提示 -->
+        <view class="form-item" wx:if="{{loadingMembers}}">
+          <view class="loading-message">
+            <t-loading theme="dots" size="small" />
+            <text>正在获取寝室成员信息...</text>
+          </view>
+        </view>
+        
+        <view class="form-item">
+          <view class="form-label">标记类型</view>
+          <t-radio-group value="{{formData.type}}" bind:change="onTypeChange">
+            <t-radio value="warning" label="预警标记" />
+            <t-radio value="special" label="特殊标记" />
+          </t-radio-group>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">已选择标签</view>
+          
+          <!-- 已选择的标签显示 -->
+          <view class="selected-tags" wx:if="{{formData.selectedTags.length > 0}}">
+            <view 
+              class="selected-tag"
+              wx:for="{{formData.selectedTags}}" 
+              wx:key="name"
+              wx:for-index="index"
+            >
+              <t-tag 
+                theme="{{item.type === 'warning' ? 'danger' : item.type === 'special' ? 'success' : 'primary'}}"
+                closable
+                bind:close="removeSelectedTag"
+                data-index="{{index}}"
+              >
+                {{item.name}}
+              </t-tag>
+            </view>
+          </view>
+          
+          <view class="empty-tags" wx:else>
+            <text class="empty-text">请从下方选择标签</text>
+          </view>
+          
+          <!-- 多类型标签提示 -->
+          <view class="form-note" wx:if="{{editingTag}}">
+            <t-icon name="info-circle" size="32rpx" color="#ff9800" />
+            <text>提示：可以切换上方的"标记类型"来管理不同类型的标签</text>
+          </view>
+          
+          <!-- 预设标签选项 -->
+          <view class="tag-options" wx:if="{{tagOptions[formData.type].length > 0}}">
+            <view class="options-title">可选标签：</view>
+            <view class="options-list">
+              <view 
+                class="option-tag {{item.selected ? 'selected' : ''}}"
+                wx:for="{{tagOptions[formData.type]}}" 
+                wx:key="value"
+                data-value="{{item.value}}"
+                data-type="{{formData.type}}"
+                bind:tap="selectPresetTag"
+              >
+                {{item.label}}
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">描述说明</view>
+          <t-textarea 
+            value="{{formData.description}}" 
+            placeholder="请输入描述说明"
+            maxlength="200"
+            bind:change="onFormChange"
+            data-field="description"
+          />
+        </view>
+      </scroll-view>
+      <view class="dialog-actions">
+        <t-button theme="default" bind:tap="cancelAdd">取消</t-button>
+        <t-button theme="primary" bind:tap="confirmAdd">
+          {{editingTag ? '保存' : '添加'}}
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 标记详情弹窗 -->
+  <t-popup visible="{{showDetailDialog}}" placement="center" bind:visible-change="onDetailDialogChange">
+    <view class="detail-dialog" wx:if="{{selectedTag}}">
+      <view class="dialog-header">
+        <view class="dialog-title">标记详情</view>
+      </view>
+      <scroll-view scroll-y class="dialog-content">
+        <view class="tag-detail">
+          <view class="detail-header">
+            <view class="detail-icon {{selectedTag.tags && selectedTag.tags.length > 0 ? selectedTag.tags[0].type : 'normal'}}">
+              <t-icon name="{{selectedTag.tags && selectedTag.tags.length > 0 ? tagUtils.getTagIcon(selectedTag.tags[0]) : 'home'}}" size="64rpx" />
+            </view>
+            <view class="detail-info">
+              <view class="detail-title">{{selectedTag.dormitoryNumber}}</view>
+              <view class="detail-tags">
+                <t-tag 
+                  wx:for="{{selectedTag.tags}}"
+                  wx:key="name"
+                  wx:for-item="tag"
+                  theme="{{tag.type === 'warning' ? 'danger' : tag.type === 'special' ? 'success' : 'primary'}}"
+                >
+                  {{tag.name}}
+                </t-tag>
+              </view>
+            </view>
+          </view>
+          
+          <view class="detail-rows">
+            <view class="detail-row">
+              <text class="label">标记类型：</text>
+              <text class="value">{{selectedTag.typeText}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="label">寝室成员：</text>
+              <text class="value">{{selectedTag.studentsNames || '暂无学生'}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="label">描述说明：</text>
+              <text class="value">{{selectedTag.description || '暂无描述'}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="dialog-actions">
+        <t-button theme="default" bind:tap="closeDetail">关闭</t-button>
+        <t-button theme="primary" bind:tap="editTag">编辑</t-button>
+        <t-button theme="danger" bind:tap="deleteTag">删除</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+
+  <!-- 批量标签自检弹窗 -->
+  <t-popup 
+    visible="{{showBatchTagCheckDialog}}" 
+    placement="bottom" 
+    bind:visible-change="onBatchTagCheckDialogChange"
+    close-on-overlay-click="{{false}}"
+    destroy-on-close="{{false}}"
+  >
+    <view class="batch-tag-check-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">标签自检</view>
+        <view class="dialog-subtitle">选择需要添加身份标签的寝室</view>
+      </view>
+      
+      <view class="dialog-content" wx:if="{{tagCheckDormitories.length > 0 || (!tagCheckHasMore && tagCheckDormitories.length === 0)}}">
+        <view class="selection-header" wx:if="{{tagCheckDormitories.length > 0}}">
+          <view class="select-all" bind:tap="toggleSelectAll">
+            <view class="custom-checkbox {{allSelected ? 'checked' : ''}}">
+              <view class="checkbox-icon" wx:if="{{allSelected}}">
+                <t-icon name="check" size="24rpx" color="#ffffff" />
+              </view>
+            </view>
+            <text>全选 ({{selectedDormitories.length}}/{{tagCheckDormitories.length}})</text>
+          </view>
+        </view>
+        
+        <!-- 空白占位 -->
+        <view class="empty-placeholder" wx:if="{{tagCheckDormitories.length === 0 && !tagCheckHasMore}}">
+          <t-icon name="check-circle" size="120rpx" color="#e0e0e0" />
+          <text class="empty-text">暂无需要添加标签的寝室</text>
+          <text class="empty-subtitle">所有符合条件的寝室都已添加相应标签</text>
+        </view>
+        
+        <!-- 可滑动的寝室列表 -->
+        <scroll-view 
+          class="dormitories-scroll" 
+          scroll-y="{{true}}"
+          enhanced="{{true}}"
+          show-scrollbar="{{false}}"
+          enable-back-to-top="{{true}}"
+          scroll-with-animation="{{true}}"
+          bounces="{{true}}"
+          wx:if="{{tagCheckDormitories.length > 0}}"
+        >
+          <view class="dormitories-list">
+            <view 
+              class="dormitory-item {{item.selected ? 'selected' : ''}}"
+              wx:for="{{tagCheckDormitories}}"
+              wx:key="dormitoryNumber"
+              data-index="{{index}}"
+              bind:tap="toggleDormitorySelection"
+            >
+              <view class="dormitory-checkbox">
+                <view class="custom-checkbox {{item.selected ? 'checked' : ''}}">
+                  <view class="checkbox-icon" wx:if="{{item.selected}}">
+                    <t-icon name="check" size="24rpx" color="#ffffff" />
+                  </view>
+                </view>
+              </view>
+              <view class="dormitory-info">
+                <view class="dormitory-title">
+                  <t-icon name="home" size="32rpx" color="#1976d2" />
+                  <text>{{item.dormitoryNumber}}</text>
+                </view>
+                <view class="suggested-tags">
+                  <t-tag wx:if="{{item.hasPartyMember}}" size="small" theme="success">党员寝室</t-tag>
+                  <t-tag wx:if="{{item.hasCadre}}" size="small" theme="primary">学生干部寝室</t-tag>
+                </view>
+              </view>
+            </view>
+          </view>
+          
+        </scroll-view>
+        
+        <!-- 加载更多按钮 -->
+        <view class="load-more-section" wx:if="{{tagCheckHasMore && tagCheckDormitories.length > 0}}">
+          <view class="load-more" bind:tap="loadMoreTagCheckData">
+            <t-loading wx:if="{{tagCheckLoading}}" size="32rpx" />
+            <text wx:else>加载更多</text>
+          </view>
+        </view>
+        <view class="no-more" wx:elif="{{!tagCheckHasMore && tagCheckDormitories.length > 0}}">
+          <text>没有更多了</text>
+        </view>
+        
+        <!-- 分页信息 -->
+        <view class="pagination-info" wx:if="{{tagCheckDormitories.length > 0}}">
+          <text>已显示 {{tagCheckDormitories.length}} 个寝室</text>
+        </view>
+      </view>
+      
+      <view class="dialog-actions">
+        <t-button theme="default" bind:tap="closeBatchTagCheckDialog">取消</t-button>
+        <t-button theme="primary" bind:tap="batchAddTags" disabled="{{selectedDormitories.length === 0}}">
+          批量添加 ({{selectedDormitories.length}})
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 导出数据弹窗 -->
+  <t-popup visible="{{showExportDialog}}" placement="center" bind:visible-change="onExportDialogChange">
+    <view class="export-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">导出数据</view>
+      </view>
+      <view class="dialog-content">
+        <view class="export-options">
+          <view 
+            class="export-option" 
+            wx:for="{{exportOptions}}" 
+            wx:key="id"
+            bind:tap="{{item.id === 'excel' ? 'exportToExcel' : item.id === 'csv' ? 'exportToCsv' : 'shareTagsData'}}"
+          >
+            <view class="option-icon">
+              <t-icon name="{{item.icon}}" size="48rpx" color="#1976d2" />
+            </view>
+            <view class="option-info">
+              <view class="option-title">{{item.title}}</view>
+              <view class="option-desc">{{item.desc}}</view>
+            </view>
+            <t-icon name="chevron-right" size="32rpx" color="#999" />
+          </view>
+        </view>
+        
+        <view class="export-stats">
+          <view class="stats-title">导出统计</view>
+          <view class="stats-grid">
+            <view class="stats-item">
+              <view class="stats-number">{{filteredTags.length}}</view>
+              <view class="stats-label">当前筛选</view>
+            </view>
+            <view class="stats-item">
+              <view class="stats-number">{{statistics.totalTags}}</view>
+              <view class="stats-label">全部标记</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="dialog-actions">
+        <t-button theme="default" bind:tap="closeExportDialog">关闭</t-button>
+      </view>
+    </view>
+  </t-popup>
+</view>

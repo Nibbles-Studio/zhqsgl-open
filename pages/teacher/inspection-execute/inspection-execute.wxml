@@ -1,0 +1,296 @@
+<!-- 检查执行页面 -->
+<view class="inspection-execute-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="执行检查"
+    left-arrow
+    bind:left-click="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 当前寝室信息（美化显示） -->
+  <view class="current-dormitory" wx:if="{{currentDormitory && !loading}}">
+    <view class="dormitory-card">
+      <view class="dormitory-header">
+        <view class="dormitory-number">{{currentDormitory.dormitoryNumber}}</view>
+        <view class="dormitory-meta">
+          <view class="dormitory-tags" wx:if="{{currentDormitory.dormitoryTags && currentDormitory.dormitoryTags.length > 0}}">
+            <t-tag 
+              wx:for="{{currentDormitory.dormitoryTags}}" 
+              wx:for-item="tag"
+              wx:key="name"
+              theme="{{tag.name === '党员寝室' ? 'success' : tag.name === '学生干部寝室' ? 'primary' : tag.name === '存在吸烟行为' ? 'danger' : tag.name === '存在用电隐患' ? 'warning' : tag.name === '存在消防隐患' ? 'danger' : 'default'}}"
+              size="small"
+            >
+              {{tag.name}}
+            </t-tag>
+          </view>
+        </view>
+      </view>
+      <view class="dormitory-students">
+        <text class="student-names-text">{{currentDormitory.studentNames.join('、')}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 检查表单 -->
+  <scroll-view class="inspection-form" scroll-y wx:if="{{!loading}}">
+
+
+    <!-- 问题选择 -->
+    <view class="form-section">
+      <view class="form-card">
+        <view class="form-title">
+          <t-icon name="error-circle" size="32rpx" color="#ff6b35" />
+          <text>问题情况</text>
+        </view>
+        <view class="config-status status-{{issueRule.status}}" wx:if="{{issueRule.text}}">
+          <text>{{issueRule.text}}</text>
+          <text wx:if="{{issueRule.status === 'error'}}" class="config-retry" bind:tap="loadIssueRules">重试</text>
+        </view>
+        <view class="score-preview" wx:if="{{scoringEnabled}}">
+          <text wx:if="{{scorePreview.blocked}}" class="score-preview-blocked">{{scorePreview.message}}</text>
+          <block wx:else>
+            <text>满分 {{scorePreview.fullScore}}</text>
+            <text>扣分 {{scorePreview.deduction}}</text>
+            <text>预计 {{scorePreview.totalScore}}</text>
+          </block>
+        </view>
+        <t-radio-group value="{{problemMode}}" bind:change="onProblemModeChange" variant="default-filled">
+          <t-radio value="none">没有问题</t-radio>
+          <t-radio value="found">发现问题</t-radio>
+        </t-radio-group>
+
+        <!-- 仅在发现问题时展示标签选择 -->
+        <view wx:if="{{problemMode === 'found'}}" class="problem-details">
+          <view class="form-subtitle">选择问题标签</view>
+          <view class="issue-types">
+            <view 
+              class="issue-type {{item.selected ? 'selected' : ''}}"
+              wx:for="{{issueTypes}}" 
+              wx:key="id"
+              data-issue="{{item}}"
+              bind:tap="addIssue"
+            >
+              <text>{{item.name}}</text>
+              <text wx:if="{{scoringEnabled}}" class="issue-deduction">扣{{item.deduction}}分</text>
+              <view class="severity-indicator {{item.severity}}"></view>
+            </view>
+          </view>
+
+          <!-- 已选问题 -->
+          <view class="selected-issues" wx:if="{{inspectionForm.issues.length > 0}}">
+            <view class="selected-issue" wx:for="{{inspectionForm.issues}}" wx:key="id">
+              <t-tag theme="{{item.severity === 'danger' ? 'danger' : 'warning'}}" size="small">{{item.name}}</t-tag>
+              <t-icon 
+                name="close" 
+                size="32rpx" 
+                data-issue-id="{{item.id}}"
+                bind:tap="removeIssue"
+              />
+            </view>
+          </view>
+
+          <!-- 整改截止日期设置 -->
+          <view class="deadline-section" wx:if="{{inspectionForm.issues.length > 0}}">
+            <view class="form-subtitle">整改截止日期</view>
+            <view class="date-picker-wrapper">
+              <picker 
+                mode="date" 
+                value="{{inspectionForm.deadline}}" 
+                bind:change="onDeadlineChange"
+                start="{{minDate}}"
+                end="{{maxDate}}"
+              >
+                <view class="date-picker-display">
+                  <text class="date-text">{{inspectionForm.deadline || '请选择整改截止日期'}}</text>
+                  <t-icon name="calendar" size="32rpx" color="#666" />
+                </view>
+              </picker>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 拍照记录 -->
+    <view class="form-section">
+      <view class="form-card">
+        <view class="form-title">
+          <t-icon name="camera" size="32rpx" color="#1976d2" />
+          <text>拍照记录</text>
+        </view>
+        <!-- 图片上传提示 -->
+        <view class="photo-upload-tip">
+          <text class="tip-text">此项为必填项。注意请勿选择原图上传！</text>
+        </view>
+        <t-upload
+          files="{{uploadFiles}}"
+          gridConfig="{{gridConfig}}"
+          max="9"
+          config="{{uploadConfig}}"
+          bind:add="handleUploadAdd"
+          bind:remove="handleUploadRemove"
+          bind:click="handleUploadClick"
+        />
+      </view>
+    </view>
+
+    <!-- 总体备注 -->
+    <view class="form-section">
+      <view class="form-card">
+        <view class="form-title">
+          <t-icon name="edit" size="32rpx" color="#4caf50" />
+          <text>总体备注</text>
+        </view>
+        <t-textarea 
+          value="{{inspectionForm.overallNotes}}" 
+          placeholder="请输入总体备注和建议"
+          maxlength="500"
+          bind:change="onOverallNotesChange"
+        />
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <t-loading theme="dots" size="large" text="加载中..." />
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-actions" wx:if="{{!loading}}">
+    
+    <block wx:if="{{inspectionInfo.scope !== 'single' && dormitoryList.length > 1}}">
+      <t-button 
+        theme="light" 
+        size="large" 
+        icon="root-list"
+        bind:tap="showDormitoryDrawerHandler"
+      />
+      
+      <t-button 
+        theme="default" 
+        size="large" 
+        bind:tap="prevDormitory"
+        disabled="{{currentIndex === 0}}"
+      >
+        上一个
+      </t-button>
+      
+      <t-button theme="default" size="large" bind:tap="resetCurrent">
+        重置
+      </t-button>
+      
+      <t-button 
+        theme="primary" 
+        size="large" 
+        bind:tap="continueNext"
+      >
+        {{currentIndex === dormitoryList.length - 1 ? '检查全览' : '下一个'}}
+      </t-button>
+    </block>
+    <block wx:else>
+      <t-button theme="default" size="large" bind:tap="resetCurrent">重置</t-button>
+      <t-button theme="primary" size="large" bind:tap="continueNext">提交</t-button>
+    </block>
+  </view>
+
+  <!-- 标记建议弹窗 -->
+  <t-popup visible="{{showTagSuggestionDialog}}" placement="center" bind:visible-change="onTagSuggestionDialogChange">
+    <view class="tag-suggestion-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">
+          <t-icon name="info-circle" size="32rpx" color="#1976d2" />
+          <text>添加预警标记</text>
+        </view>
+        <view class="dialog-subtitle">检测到以下问题，建议为该寝室添加相应的预警标记</view>
+      </view>
+      
+      <view class="dialog-content">
+        <view class="suggestion-list">
+          <view 
+            class="suggestion-item" 
+            wx:for="{{suggestedTags}}" 
+            wx:key="issueId"
+          >
+            <view class="suggestion-info">
+              <view class="issue-name">{{item.issueName}}</view>
+              <view class="tag-suggestion">
+                <t-icon name="arrow-right" size="24rpx" color="#666" />
+                <text>建议添加标记：</text>
+                <t-tag 
+                  size="small" 
+                  theme="{{item.tagName === '存在吸烟行为' ? 'danger' : item.tagName === '存在用电隐患' ? 'warning' : 'danger'}}"
+                  variant="light"
+                >
+                  {{item.tagName}}
+                </t-tag>
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <view class="suggestion-note">
+          <t-icon name="info-circle" size="24rpx" color="#666" />
+          <text>添加标记后，以后检查该寝室时都会显示这些预警信息</text>
+        </view>
+      </view>
+      
+      <view class="dialog-actions">
+        <t-button theme="default" bind:tap="cancelAddTags">暂不添加</t-button>
+        <t-button theme="primary" bind:tap="confirmAddTags">确认添加</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 待查寝室抽屉 -->
+  <t-drawer 
+    visible="{{showDormitoryDrawer}}"
+    placement="bottom"
+    bind:visible-change="onDrawerChange"
+  >
+    <view class="drawer-container">
+      <view class="drawer-header">
+        <view class="drawer-title">待查寝室列表</view>
+        <view class="drawer-subtitle">共 {{dormitoryList.length}} 个寝室</view>
+      </view>
+      
+      <scroll-view scroll-y class="drawer-content">
+        <t-cell-group>
+          <t-cell 
+            wx:for="{{dormitoryList}}" 
+            wx:key="dormitoryNumber"
+            title="{{item.dormitoryNumber}}"
+            hover
+            data-index="{{index}}"
+            bind:click="jumpToDormitoryFromDrawer"
+          >
+            <t-icon 
+              slot="left-icon"
+              name="{{item.checked ? 'check-circle-filled' : 'close-circle-filled'}}"
+              size="48rpx"
+              color="{{item.checked ? '#52c41a' : '#1890ff'}}"
+            />
+          </t-cell>
+        </t-cell-group>
+      </scroll-view>
+      
+      <view class="drawer-footer">
+        <t-button 
+          theme="primary" 
+          size="large"
+          block
+          bind:tap="goToResultPage"
+        >
+          查看检查结果
+        </t-button>
+      </view>
+    </view>
+  </t-drawer>
+
+</view>

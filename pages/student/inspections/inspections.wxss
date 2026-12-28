@@ -1,0 +1,197 @@
+/* 学生端检查记录列表页面样式 */
+.inspections-container {
+  background-color: #f5f5f5;
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 120rpx;
+}
+
+/* 自定义标签页样式 */
+.custom-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: #fff;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 检查记录列表 */
+.inspection-list {
+  padding: 24rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 检查记录卡片 */
+.inspection-card {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  width: 100%;
+  box-sizing: border-box;
+  transition: transform 0.2s ease;
+}
+
+.inspection-card:active {
+  transform: scale(0.98);
+}
+
+/* 卡片头部 */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.inspection-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  flex: 1;
+  word-break: break-all;
+}
+
+
+/* 卡片内容 */
+.card-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+  width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.inspection-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: #666;
+  font-size: 28rpx;
+}
+
+.inspection-status {
+  flex-shrink: 0;
+}
+
+/* 卡片底部 */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f0f0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.issue-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  flex: 1;
+}
+
+.issue-tag {
+  max-width: 200rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 没有问题标签样式 */
+.no-issues-tag {
+  background-color: #e8f5e8 !important;
+  color: #00a854 !important;
+  border: 1rpx solid #b7eb8f !important;
+  font-weight: 500;
+}
+
+.no-issues {
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+  min-height: 200rpx;
+}
+
+.loading-container .t-loading {
+  margin: 0;
+}
+
+.loading-container .t-loading__text {
+  color: #666666;
+  font-size: 28rpx;
+  margin-top: 16rpx;
+}
+
+/* 底部安全区域 */
+.footer-safe-area {
+  height: 40rpx;
+}
+
+/* 响应式适配 */
+@media (max-width: 768rpx) {
+  .inspection-list {
+    padding: 16rpx;
+  }
+  
+  .inspection-card {
+    padding: 24rpx;
+  }
+  
+  .card-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16rpx;
+  }
+  
+  .inspection-status {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 375rpx) {
+  .inspection-meta {
+    flex-direction: column;
+    gap: 12rpx;
+  }
+}
+
+/* 动画效果 */
+.inspection-card {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

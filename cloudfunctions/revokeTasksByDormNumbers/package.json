@@ -1,0 +1,11 @@
+{
+  "name": "revokeTasksByDormNumbers",
+  "version": "1.0.0",
+  "description": "批量撤回指定寝室号的任务云函数",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

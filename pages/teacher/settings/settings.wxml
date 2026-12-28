@@ -1,0 +1,255 @@
+<!-- 系统设置页面 -->
+<view class="settings-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="设置"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 个人信息设置 -->
+  <view class="settings-section">
+    <view class="section-title">个人信息</view>
+    <t-cell-group theme="card">
+      
+      <t-cell
+        title="姓名"
+        note="{{userInfo.name}}"
+      />
+      
+      <t-cell
+        title="工号"
+        note="{{userInfo.employeeId}}"
+      />
+      
+      <t-cell
+        title="所属学院"
+        note="{{userInfo.department}}"
+      />
+      
+      <t-cell
+        title="管辖班级"
+        description="{{userInfo.classes || '未设置'}}"
+      />
+      
+      <t-cell
+        title="联系电话"
+        note="{{userInfo.phone}}"
+      />
+      
+      <t-cell
+        title="修改密码"
+        note="点此更改登录密码"
+        arrow
+        hover
+        bind:tap="changePassword"
+      />
+      
+      <!-- 微信绑定功能 - 待开放 -->
+      <t-cell
+        title="微信账号绑定" 
+        description="此功能暂未开放，敬请期待"
+        disabled
+      >
+        <view slot="right-icon" class="binding-status">
+          <t-tag 
+            theme="warning" 
+            variant="light" 
+            size="small"
+          >
+            待开放
+          </t-tag>
+        </view>
+      </t-cell>
+    </t-cell-group>
+  </view>
+
+
+
+  <view class="settings-section">
+    <view class="section-title">消息订阅</view>
+    <view class="school-banner" wx:if="{{schoolLabel || schoolConfigStatus}}">
+      <text class="school-banner-name" wx:if="{{schoolLabel}}">{{schoolLabel}}</text>
+      <text class="school-banner-status" wx:if="{{schoolConfigStatus}}">{{schoolConfigStatus}}</text>
+      <t-button wx:if="{{schoolConfigRetry}}" size="small" theme="primary" variant="outline" bind:tap="retrySchoolConfig">重试</t-button>
+    </view>
+    <view class="subscribe-row">
+      <view class="subscribe-copy">
+        <view class="subscribe-title">查寝任务通知</view>
+        <view class="subscribe-hint">{{taskSubscribeHint}}</view>
+      </view>
+      <t-button size="small" theme="primary" variant="outline" disabled="{{!taskSubscribeEnabled}}" bind:tap="onSubscribeTask">订阅</t-button>
+    </view>
+    <view class="subscribe-row">
+      <view class="subscribe-copy">
+        <view class="subscribe-title">问题上报通知</view>
+        <view class="subscribe-hint">{{problemSubscribeHint}}</view>
+      </view>
+      <t-button size="small" theme="primary" variant="outline" disabled="{{!problemSubscribeEnabled}}" bind:tap="onSubscribeProblem">订阅</t-button>
+    </view>
+  </view>
+
+  <!-- 关于应用 -->
+  <view class="settings-section">
+    <view class="section-title">关于应用</view>
+    <t-cell-group theme="card">
+      <t-cell
+        title="关于小程序"
+        description="版本信息和更新日志"
+        arrow
+        hover
+        bind:tap="aboutSystem"
+      >
+        <view slot="left-icon" class="cell-icon version">
+          <t-icon name="info-circle" size="48rpx" />
+        </view>
+      </t-cell>
+      
+      <t-cell
+        title="使用帮助"
+        description="查看使用说明"
+        arrow
+        hover
+        bind:tap="viewHelp"
+      >
+        <view slot="left-icon" class="cell-icon help">
+          <t-icon name="help-circle" size="48rpx" />
+        </view>
+      </t-cell>
+      
+    </t-cell-group>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="settings-section">
+    <t-button 
+      theme="default" 
+      block 
+      size="large" 
+      bind:tap="logout"
+    >
+      退出登录
+    </t-button>
+  </view>
+
+  <!-- 底部导航栏 -->
+  <teacher-tabbar current="profile" />
+
+  <!-- 修改信息弹窗 -->
+  <t-popup visible="{{showEditDialog}}" placement="center" bind:visible-change="onEditDialogChange">
+    <view class="edit-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">修改{{editField.label}}</view>
+      </view>
+      <view class="dialog-content">
+        <t-input 
+          wx:if="{{editField.type === 'input'}}"
+          value="{{editValue}}" 
+          placeholder="请输入{{editField.label}}"
+          bind:change="onEditValueChange"
+        />
+        <t-textarea 
+          wx:if="{{editField.type === 'textarea'}}"
+          value="{{editValue}}" 
+          placeholder="请输入{{editField.label}}"
+          bind:change="onEditValueChange"
+        />
+        <block wx:if="{{editField.type === 'picker'}}">
+          <view class="department-picker">
+            <picker 
+              mode="selector" 
+              range="{{departmentNames}}" 
+              value="{{departmentIndex}}" 
+              bindchange="onDepartmentChange"
+            >
+              <view class="picker-content">
+                <text wx:if="{{editValueDisplay}}">{{editValueDisplay}}</text>
+                <text wx:else class="placeholder">请选择{{editField.label}}</text>
+                <t-icon name="chevron-down" size="24rpx" />
+              </view>
+            </picker>
+          </view>
+        </block>
+      </view>
+      <view class="dialog-actions">
+        <t-button theme="default" bind:tap="cancelEdit">取消</t-button>
+        <t-button theme="primary" bind:tap="confirmEdit">确认</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+
+  <!-- 修改密码弹窗 -->
+  <t-popup
+    visible="{{changePasswordVisible}}"
+    placement="bottom"
+    bind:visible-change="onChangePasswordVisibleChange"
+  >
+    <view class="change-password-popup">
+      <view class="popup-header">
+        <text class="popup-title">修改密码</text>
+        <t-icon name="close" bind:tap="closeChangePassword" />
+      </view>
+      
+      <view class="change-password-content">
+        <view class="form-section">
+          <view class="form-item">
+            <t-input
+              label="当前密码"
+              placeholder="请输入当前密码"
+              value="{{passwordForm.currentPassword}}"
+              bind:change="onCurrentPasswordChange"
+              type="password"
+            />
+          </view>
+          
+          <view class="form-item">
+            <t-input
+              label="新密码"
+              placeholder="请输入新密码"
+              value="{{passwordForm.newPassword}}"
+              bind:change="onNewPasswordChange"
+              type="password"
+            />
+          </view>
+          
+          <view class="form-item">
+            <t-input
+              label="确认新密码"
+              placeholder="请再次输入新密码"
+              value="{{passwordForm.confirmPassword}}"
+              bind:change="onConfirmPasswordChange"
+              type="password"
+            />
+          </view>
+        </view>
+
+        <!-- 密码强度提示 -->
+        <view class="password-tips">
+          <text class="tips-title">密码要求：</text>
+          <text class="tips-item">• 新密码需为10到128个字符，且不要使用统一密码</text>
+          <text class="tips-item">• 修改成功后需要重新登录</text>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="form-actions">
+          <t-button
+            theme="default"
+            size="large"
+            bind:tap="closeChangePassword"
+          >
+            取消
+          </t-button>
+          <t-button
+            theme="primary"
+            size="large"
+            bind:tap="savePassword"
+            loading="{{changingPassword}}"
+          >
+            {{changingPassword ? '修改中...' : '确认修改'}}
+          </t-button>
+        </view>
+      </view>
+    </view>
+  </t-popup>
+</view>

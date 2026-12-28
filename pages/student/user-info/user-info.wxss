@@ -1,0 +1,57 @@
+/* 学生个人信息页面样式 - TDesign规范版 */
+.user-info-container {
+  min-height: 100vh;
+  background-color: #f5f7fa;
+  padding: 24rpx 0;
+}
+
+
+.info-section {
+  margin: 0 32rpx 24rpx;
+}
+
+.t-cell-group {
+  margin-bottom: 0;
+  border-radius: 12rpx;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+
+.t-cell-group__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+  padding: 24rpx 32rpx 16rpx;
+}
+
+.t-cell {
+  padding: 24rpx 32rpx;
+}
+
+.t-cell__title {
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.t-cell__note {
+  font-size: 28rpx;
+  color: #666666;
+}
+
+
+/* 对话框内容样式 */
+.dialog-content {
+  padding: 16rpx 0;
+}
+
+/* 响应式适配 */
+@media (max-width: 375px) {
+  .info-section {
+    margin: 0 16rpx 16rpx;
+  }
+  
+  .t-cell {
+    padding: 20rpx 24rpx;
+  }
+}

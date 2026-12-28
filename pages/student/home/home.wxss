@@ -1,0 +1,348 @@
+/* 学生首页 - TDesign规范版 */
+.home-container {
+  min-height: 100vh;
+  background-color: #f5f7fa;
+  padding-bottom: 120rpx; /* 为底部导航栏留出空间 */
+}
+
+/* 寝室头部信息卡片 */
+.dormitory-header-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  margin: 24rpx;
+  border-radius: 24rpx;
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  border: 1rpx solid #f0f0f0;
+  position: relative;
+}
+
+.dormitory-header-info {
+  display: flex;
+  align-items: center;
+  padding: 36rpx 32rpx;
+}
+
+
+/* 寝室图标样式 */
+.dormitory-icon-wrapper {
+  width: 96rpx;
+  height: 96rpx;
+  background: linear-gradient(135deg, #0052d9 0%, #2c8ef8 100%);
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 28rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 82, 217, 0.3);
+  transition: all 0.3s ease;
+}
+
+.dormitory-header-card:active .dormitory-icon-wrapper {
+  transform: scale(1.05);
+  box-shadow: 0 12rpx 32rpx rgba(0, 82, 217, 0.4);
+}
+
+.dormitory-details {
+  flex: 1;
+  margin-left: 0;
+}
+
+.dormitory-number {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12rpx;
+  background: linear-gradient(135deg, #1a1a1a 0%, #4a4a4a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dormitory-college {
+  font-size: 30rpx;
+  color: #666;
+  font-weight: 500;
+  letter-spacing: 0.5rpx;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.weather-tag {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: none;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+
+/* 寝室信息卡片 */
+.dormitory-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  margin: 0 24rpx 20rpx 24rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  border: 1rpx solid #f0f0f0;
+}
+
+.dormitory-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx;
+}
+
+.dormitory-details {
+  flex: 1;
+}
+
+.dormitory-number {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 8rpx;
+}
+
+.dormitory-college {
+  font-size: 28rpx;
+  color: #666666;
+}
+
+.dormitory-status {
+  margin-left: 24rpx;
+}
+
+.status-tag {
+  font-size: 24rpx;
+}
+
+/* 寝室统计数据 */
+.stats-section {
+  margin: 0 24rpx 20rpx 24rpx;
+}
+
+.stats-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  padding: 32rpx;
+  border: 1rpx solid #f0f0f0;
+}
+
+.stats-item {
+  flex: 1;
+  text-align: center;
+}
+
+.stats-value {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 8rpx;
+}
+
+.stats-label {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.stats-divider {
+  width: 1rpx;
+  height: 60rpx;
+  background-color: #f0f0f0;
+  margin: 0 32rpx;
+}
+
+/* 通用区块样式 */
+.section {
+  margin: 0 24rpx 20rpx 24rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+}
+
+.section-header {
+  padding: 32rpx 32rpx 24rpx 32rpx;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+}
+
+.section-header::after {
+  content: '';
+  position: absolute;
+  left: 32rpx;
+  bottom: 0;
+  width: 60rpx;
+  height: 4rpx;
+  background: linear-gradient(135deg, #0052d9 0%, #2c8ef8 100%);
+  border-radius: 2rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  position: relative;
+  background: linear-gradient(135deg, #1a1a1a 0%, #4a4a4a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* 成员相关样式 */
+.member-note {
+  display: flex;
+  gap: 8rpx;
+}
+
+/* 寝室成员宫格布局 */
+.members-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+  padding: 24rpx 32rpx 32rpx 32rpx;
+}
+
+.member-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  border: 1rpx solid #f0f0f0;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.member-card:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.member-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 80rpx;
+  background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+  border-radius: 50%;
+  margin: 0 auto 16rpx;
+}
+
+.member-info {
+  text-align: center;
+}
+
+.member-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.member-id {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.member-tags {
+  display: flex;
+  justify-content: center;
+  gap: 8rpx;
+  flex-wrap: wrap;
+}
+
+/* 底部安全区域 */
+.footer-safe-area {
+  height: 40rpx;
+}
+
+/* TDesign组件样式覆盖 */
+.t-grid {
+  background-color: #ffffff;
+}
+
+.t-grid-item {
+  padding: 32rpx 16rpx;
+}
+
+.t-grid-item__value {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #0052d9;
+  margin-bottom: 8rpx;
+}
+
+.t-grid-item__text {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.t-cell-group {
+  margin-bottom: 0;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.t-cell-group__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+  padding: 24rpx 32rpx 16rpx;
+}
+
+.t-cell {
+  padding: 24rpx 32rpx;
+}
+
+.t-cell__title {
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.t-cell__description {
+  font-size: 24rpx;
+  color: #999999;
+  margin-top: 4rpx;
+}
+
+.t-cell__note {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.t-tag {
+  font-size: 22rpx;
+}
+
+.t-empty {
+  padding: 64rpx 0;
+}
+
+/* 响应式适配 */
+@media (max-width: 375px) {
+  .section {
+    margin: 0 16rpx 16rpx;
+  }
+  
+  .stats-panel {
+    margin: -24rpx 16rpx 16rpx;
+  }
+  
+  .t-cell {
+    padding: 20rpx 24rpx;
+  }
+  
+  .t-grid-item {
+    padding: 24rpx 12rpx;
+  }
+}

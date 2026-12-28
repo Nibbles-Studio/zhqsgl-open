@@ -1,0 +1,11 @@
+{
+  "name": "getBatchList",
+  "version": "1.0.0",
+  "description": "获取批次列表",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

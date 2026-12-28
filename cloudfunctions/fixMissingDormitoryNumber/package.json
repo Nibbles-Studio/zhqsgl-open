@@ -1,0 +1,15 @@
+{
+  "name": "fixMissingDormitoryNumber",
+  "version": "1.0.0",
+  "description": "应急修复云函数：修复 inspections 表中缺失 dormitoryNumber 字段的记录",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

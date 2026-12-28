@@ -1,0 +1,103 @@
+<!-- 学生端检查记录列表页面 -->
+<view class="inspections-container">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="检查记录"
+    left-arrow
+    bind:left-click="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <!-- 顶部标签页 -->
+  <t-tabs value="{{activeTab}}" bind:change="onTabChange" t-class="custom-tabs">
+    <t-tab-panel label="全部记录" value="all" />
+    <t-tab-panel label="待整改" value="pending" />
+    <t-tab-panel label="已整改" value="resolved" />
+  </t-tabs>
+
+  <!-- 检查记录列表 -->
+  <view class="inspection-list">
+    <block wx:if="{{inspections.length > 0}}">
+      <view 
+        class="inspection-card" 
+        wx:for="{{inspections}}" 
+        wx:key="id"
+        bind:tap="viewInspectionDetail"
+        data-id="{{item.id}}"
+      >
+        <view class="card-header">
+          <view class="inspection-title">{{item.title}}</view>
+        </view>
+        
+        <view class="card-content">
+          <view class="inspection-meta">
+            <view class="meta-item">
+              <t-icon name="time" size="32rpx" />
+              <text>{{item.inspectionTime}}</text>
+            </view>
+            <view class="meta-item">
+              <t-icon name="user" size="32rpx" />
+              <text>{{item.inspectorDisplay}}</text>
+            </view>
+          </view>
+          
+          <view class="inspection-status">
+            <t-tag 
+              theme="{{item.status === 'pending' ? 'warning' : 'success'}}" 
+              variant="light"
+              size="medium"
+            >
+              {{item.statusText}}
+            </t-tag>
+          </view>
+        </view>
+        
+        <view class="card-footer">
+          <view class="issue-tags" wx:if="{{item.issues && item.issues.length > 0}}">
+            <t-tag 
+              wx:for="{{item.issues}}" 
+              wx:for-item="issue" 
+              wx:key="id"
+              theme="{{issue.severity === 'warning' ? 'warning' : 'danger'}}" 
+              variant="light" 
+              size="small"
+              class="issue-tag"
+            >
+              {{issue.name}}
+            </t-tag>
+          </view>
+          <view class="issue-tags" wx:else>
+            <t-tag 
+              theme="success" 
+              variant="light" 
+              size="small"
+              class="issue-tag no-issues-tag"
+            >
+              没有问题
+            </t-tag>
+          </view>
+          <t-icon name="chevron-right" size="40rpx" color="#BBBBBB" />
+        </view>
+      </view>
+    </block>
+    
+    <!-- 空状态 -->
+    <t-empty 
+      wx:if="{{inspections.length === 0}}" 
+      description="暂无检查记录" 
+      icon="info-circle-filled" 
+    />
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <t-loading theme="dots" size="large" text="加载中..." />
+  </view>
+
+  <!-- 底部安全区域 -->
+  <view class="footer-safe-area"></view>
+</view>
+
+<!-- 底部导航栏 -->
+<!-- <student-tabbar current-page="dormitory"></student-tabbar> -->

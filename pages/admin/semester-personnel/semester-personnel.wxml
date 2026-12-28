@@ -1,0 +1,71 @@
+<view class="page">
+  <t-navbar title="学年人员更新" left-arrow bind:go-back="goBack" background="#0052d9" color="#ffffff" />
+
+  <view class="intro-card">
+    <view class="intro-title">更新学生名单</view>
+    <view class="intro-description">先核对毕业班学生范围并完成账号清理，再导入新学年学生名单。</view>
+  </view>
+
+  <view class="flow-step">
+    <view class="step-marker step-marker-primary">1</view>
+    <view class="step-card">
+      <view class="step-heading">
+        <view class="step-title">选择毕业班并批量删除</view>
+      </view>
+      <view class="step-description">按学生入学年份选择毕业班，预览对应的班级名称，确认范围后批量删除学生账号。</view>
+      <view class="year-select" wx:if="{{enrollmentYears.length}}">
+        <text class="select-label">入学年份</text>
+        <picker mode="selector" range="{{enrollmentYears}}" value="{{yearIndex}}" bindchange="onYearChange">
+          <view class="select-value">{{selectedYear ? selectedYear + ' 级' : '请选择入学年份'}}<t-icon name="chevron-down" size="32rpx" color="#777777" /></view>
+        </picker>
+      </view>
+      <view class="hint" wx:if="{{isLoadingYears}}">正在读取学生入学年份…</view>
+      <view class="hint" wx:if="{{!isLoadingYears && !enrollmentYears.length}}">未找到带入学年份的学生记录。</view>
+      <t-button theme="primary" block loading="{{isPreviewing}}" disabled="{{!selectedYear || isLoadingYears || isDeleting}}" bind:tap="previewGraduates">预览毕业班</t-button>
+      <view class="preview-box" wx:if="{{preview}}">
+        <view class="preview-count">{{selectedYear}} 级毕业班班级名称（{{preview.classNames.length}} 个）</view>
+        <view class="class-name-list" wx:if="{{preview.classNames.length}}">
+          <view class="class-name-item" wx:for="{{preview.classNames}}" wx:key="*this">{{item}}</view>
+        </view>
+        <view class="hint" wx:if="{{!preview.classNames.length}}">该入学年份下没有填写班级名称的学生记录。</view>
+        <view class="hint">批量删除会覆盖该入学年份下的全部学生账号。</view>
+        <t-button theme="danger" block disabled="{{isDeleting || !preview.count}}" bind:tap="showDeleteDialog">批量删除这 {{preview.count}} 人</t-button>
+      </view>
+      <view class="progress-hint" wx:if="{{isDeleting}}">{{deleteProgress}}</view>
+    </view>
+  </view>
+
+  <view class="flow-connector"><view class="connector-line"></view><text>确认毕业生账号已清理后继续</text></view>
+
+  <view class="flow-step" bind:tap="goToStudentImport">
+    <view class="step-marker step-marker-secondary">2</view>
+    <view class="step-card">
+      <view class="step-heading">
+        <view class="step-title">导入新学生名单</view>
+        <t-icon name="chevron-right" size="40rpx" color="#999999" />
+      </view>
+      <view class="step-description">复用账户管理中的“学生导入”，上传新生名单并按原有流程预览、导入和关联寝室。</view>
+      <view class="step-action step-action-secondary">打开学生导入</view>
+    </view>
+  </view>
+
+  <view class="notice-card">
+    <t-icon name="error-circle" size="36rpx" color="#d48a00" />
+    <text>删除操作不可恢复，仅删除学生账号记录，不删除历史查寝等业务记录。请核对入学年份和名单，并先完成备份。</text>
+  </view>
+
+  <t-dialog
+    visible="{{confirmVisible}}"
+    title="确认批量删除学生账号"
+    confirm-btn="确认删除"
+    cancel-btn="返回核对"
+    bind:confirm="deleteGraduates"
+    bind:cancel="closeConfirmDialog"
+  >
+    <view slot="content" class="confirm-content">
+      <view>即将删除 {{selectedYear}} 级共 {{preview.count}} 名学生账号，此操作不可恢复。</view>
+      <view class="confirm-hint">输入“删除{{selectedYear}}级学生”继续</view>
+      <t-input value="{{confirmText}}" placeholder="请输入确认文字" bind:change="onConfirmTextChange" />
+    </view>
+  </t-dialog>
+</view>

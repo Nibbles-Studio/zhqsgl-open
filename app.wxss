@@ -1,0 +1,427 @@
+/* 全局样式 - TDesign风格 */
+page {
+  background: #f0f2f5;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5715;
+  color: rgba(0, 0, 0, 0.85);
+  min-height: 100vh;
+}
+
+/* Ant Design 容器 */
+.ant-container {
+  padding: 32rpx;
+  margin: 16rpx;
+  background: #ffffff;
+  border-radius: 12rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.15);
+}
+
+/* Ant Design 卡片 */
+.ant-card {
+  background: #ffffff;
+  border-radius: 8rpx;
+  padding: 32rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 1rpx 2rpx 0 rgba(0, 0, 0, 0.03), 0 1rpx 6rpx -1rpx rgba(0, 0, 0, 0.02), 0 2rpx 4rpx 0 rgba(0, 0, 0, 0.02);
+  border: 1rpx solid #f0f0f0;
+  transition: box-shadow 0.3s;
+}
+
+.ant-card:hover {
+  box-shadow: 0 1rpx 2rpx 0 rgba(0, 0, 0, 0.03), 0 2rpx 8rpx 2rpx rgba(0, 0, 0, 0.02), 0 2rpx 4rpx 0 rgba(0, 0, 0, 0.02);
+}
+
+/* Ant Design 按钮 */
+.ant-btn {
+  display: inline-block;
+  font-weight: 400;
+  white-space: nowrap;
+  text-align: center;
+  background-image: none;
+  border: 1rpx solid transparent;
+  box-shadow: 0 2rpx 0 rgba(0, 0, 0, 0.015);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+  user-select: none;
+  touch-action: manipulation;
+  height: 64rpx;
+  padding: 8rpx 30rpx;
+  font-size: 28rpx;
+  border-radius: 12rpx;
+  color: rgba(0, 0, 0, 0.85);
+  background: #ffffff;
+  border-color: #d9d9d9;
+}
+
+.ant-btn:hover {
+  color: #40a9ff;
+  background: #ffffff;
+  border-color: #40a9ff;
+}
+
+.ant-btn:active {
+  color: #096dd9;
+  background: #ffffff;
+  border-color: #096dd9;
+}
+
+.ant-btn-primary {
+  color: #ffffff;
+  background: #1890ff;
+  border-color: #1890ff;
+  text-shadow: 0 -1rpx 0 rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2rpx 0 rgba(0, 0, 0, 0.045);
+}
+
+.ant-btn-primary:hover {
+  color: #ffffff;
+  background: #40a9ff;
+  border-color: #40a9ff;
+}
+
+.ant-btn-primary:active {
+  color: #ffffff;
+  background: #096dd9;
+  border-color: #096dd9;
+}
+
+.ant-btn-success {
+  color: #ffffff;
+  background: #52c41a;
+  border-color: #52c41a;
+}
+
+.ant-btn-success:hover {
+  color: #ffffff;
+  background: #73d13d;
+  border-color: #73d13d;
+}
+
+.ant-btn-success:active {
+  color: #ffffff;
+  background: #389e0d;
+  border-color: #389e0d;
+}
+
+.ant-btn-disabled {
+  color: rgba(0, 0, 0, 0.25);
+  background: #f5f5f5;
+  border-color: #d9d9d9;
+  text-shadow: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.ant-btn-lg {
+  height: 80rpx;
+  padding: 12rpx 30rpx;
+  font-size: 32rpx;
+  border-radius: 12rpx;
+}
+
+/* Ant Design 输入框 */
+.ant-input {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8rpx 22rpx;
+  color: rgba(0, 0, 0, 0.85);
+  font-size: 28rpx;
+  line-height: 1.5715;
+  list-style: none;
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  min-width: 0;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1rpx solid #d9d9d9;
+  border-radius: 12rpx;
+  transition: all 0.3s;
+}
+
+.ant-input:focus {
+  border-color: #40a9ff;
+  border-right-width: 1rpx;
+  outline: 0;
+  box-shadow: 0 0 0 4rpx rgba(24, 144, 255, 0.2);
+}
+
+.ant-input::placeholder {
+  color: #bfbfbf;
+}
+
+/* 修复密码输入框点号大小 */
+input[type="password"] {
+  font-size: 20rpx !important;
+  letter-spacing: 2rpx;
+}
+
+input[type="password"]::-webkit-input-placeholder {
+  font-size: 28rpx !important;
+  letter-spacing: normal;
+}
+
+.ant-input-group {
+  position: relative;
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.ant-input-group-addon {
+  position: relative;
+  padding: 8rpx 22rpx;
+  color: rgba(0, 0, 0, 0.85);
+  font-weight: normal;
+  font-size: 28rpx;
+  text-align: center;
+  background-color: #fafafa;
+  border: 1rpx solid #d9d9d9;
+  border-radius: 12rpx;
+  transition: all 0.3s;
+  display: table-cell;
+  width: 1rpx;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ant-input-group-addon:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: 0;
+}
+
+.ant-input-group .ant-input:first-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Ant Design 标题 */
+.ant-typography-h1 {
+  color: rgba(0, 0, 0, 0.85);
+  font-weight: 600;
+  font-size: 76rpx;
+  line-height: 1.23;
+  margin-bottom: 1em;
+}
+
+.ant-typography-h2 {
+  color: rgba(0, 0, 0, 0.85);
+  font-weight: 600;
+  font-size: 60rpx;
+  line-height: 1.35;
+  margin-bottom: 1em;
+}
+
+.ant-typography-h3 {
+  color: rgba(0, 0, 0, 0.85);
+  font-weight: 600;
+  font-size: 48rpx;
+  line-height: 1.35;
+  margin-bottom: 1em;
+}
+
+.ant-typography-h4 {
+  color: rgba(0, 0, 0, 0.85);
+  font-weight: 600;
+  font-size: 40rpx;
+  line-height: 1.4;
+  margin-bottom: 1em;
+}
+
+/* Ant Design 标签 */
+.ant-tag {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 14rpx;
+  color: rgba(0, 0, 0, 0.85);
+  font-size: 24rpx;
+  line-height: 44rpx;
+  list-style: none;
+  display: inline-block;
+  height: auto;
+  margin-right: 16rpx;
+  padding-right: 14rpx;
+  padding-left: 14rpx;
+  white-space: nowrap;
+  background: #fafafa;
+  border: 1rpx solid #d9d9d9;
+  border-radius: 12rpx;
+  cursor: default;
+  opacity: 1;
+  transition: all 0.3s;
+}
+
+.ant-tag-blue {
+  color: #1890ff;
+  background: #e6f7ff;
+  border-color: #91d5ff;
+}
+
+.ant-tag-green {
+  color: #52c41a;
+  background: #f6ffed;
+  border-color: #b7eb8f;
+}
+
+.ant-tag-orange {
+  color: #fa8c16;
+  background: #fff7e6;
+  border-color: #ffd591;
+}
+
+.ant-tag-red {
+  color: #f5222d;
+  background: #fff2f0;
+  border-color: #ffccc7;
+}
+
+/* Ant Design 表单 */
+.ant-form-item {
+  margin-bottom: 48rpx;
+}
+
+.ant-form-item-label {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.ant-form-item-label > label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 64rpx;
+  color: rgba(0, 0, 0, 0.85);
+  font-size: 28rpx;
+}
+
+.ant-form-item-label > label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
+  display: inline-block;
+  margin-right: 8rpx;
+  color: #ff4d4f;
+  font-size: 28rpx;
+  font-family: SimSun, sans-serif;
+  line-height: 1;
+  content: '*';
+}
+
+.ant-form-item-control {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.ant-form-item-explain-error {
+  color: #ff4d4f;
+  font-size: 24rpx;
+  line-height: 1.5715;
+  transition: color 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+/* Ant Design 分割线 */
+.ant-divider {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: rgba(0, 0, 0, 0.85);
+  font-size: 28rpx;
+  font-variant: tabular-nums;
+  line-height: 1.5715;
+  list-style: none;
+  font-feature-settings: 'tnum';
+  border-top: 1rpx solid rgba(0, 0, 0, 0.06);
+}
+
+.ant-divider-horizontal {
+  display: flex;
+  clear: both;
+  width: 100%;
+  min-width: 100%;
+  margin: 48rpx 0;
+}
+
+/* 布局工具类 */
+.ant-row {
+  display: flex;
+  flex-flow: row wrap;
+}
+
+.ant-col {
+  position: relative;
+  max-width: 100%;
+  min-height: 1rpx;
+}
+
+/* 间距工具类 */
+.ant-space-item {
+  display: inline-block;
+}
+
+.ant-space-horizontal .ant-space-item:not(:last-child) {
+  margin-right: 16rpx;
+}
+
+.ant-space-vertical .ant-space-item:not(:last-child) {
+  margin-bottom: 16rpx;
+}
+
+/* 文字工具类 */
+.ant-typography {
+  color: rgba(0, 0, 0, 0.85);
+  word-break: break-word;
+  line-height: 1.5715;
+}
+
+.ant-typography-caption {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 24rpx;
+}
+
+.ant-typography-secondary {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.ant-typography-success {
+  color: #52c41a;
+}
+
+.ant-typography-warning {
+  color: #faad14;
+}
+
+.ant-typography-danger {
+  color: #ff4d4f;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .ant-container {
+    margin: 8rpx;
+    padding: 24rpx;
+  }
+  
+  .ant-typography-h1 {
+    font-size: 64rpx;
+  }
+  
+  .ant-typography-h2 {
+    font-size: 48rpx;
+  }
+  
+  .ant-typography-h3 {
+    font-size: 40rpx;
+  }
+  
+  .ant-btn-lg {
+    height: 72rpx;
+    padding: 10rpx 24rpx;
+    font-size: 28rpx;
+  }
+}

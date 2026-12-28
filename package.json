@@ -1,0 +1,16 @@
+{
+  "name": "NibblesProject",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "prepare:cloud": "node scripts/prepare-cloud.js",
+    "dev:local": "node local/start.js",
+    "test": "node scripts/prepare-cloud.js && node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "tdesign-miniprogram": "^1.10.1",
+    "wx-server-sdk": "^3.0.1",
+    "xlsx": "0.18.5"
+  }
+}

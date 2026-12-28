@@ -1,0 +1,11 @@
+{
+  "name": "generateStudentImportTemplate",
+  "version": "1.0.0",
+  "description": "生成学生导入Excel模板",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "xlsx": "0.18.5"
+  }
+}

@@ -1,0 +1,845 @@
+/* 寝室列表页面样式 - 遵循TDesign设计规范 */
+page {
+  background-color: #f5f5f5;
+}
+
+.school-banner {
+  padding: 16rpx 32rpx;
+  background: #ffffff;
+}
+
+.school-banner-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.school-banner-status {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #888888;
+}
+
+/* 页面容器 */
+.dormitory-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+/* 管理员查看所有寝室时，底部留出导航栏空间 */
+.dormitory-container.admin-view {
+  padding-bottom: 120rpx;
+}
+
+/* 搜索和筛选区域 */
+.search-section {
+  padding: 24rpx 32rpx;
+  background: #ffffff;
+  border-bottom: 2rpx solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.search-section .t-search {
+  flex: 1;
+}
+
+.filter-btn {
+  flex-shrink: 0;
+}
+
+
+.filter-section {
+  margin-bottom: 32rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 16rpx;
+}
+
+.filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 标签组标题 */
+.tag-group-title {
+  width: 100%;
+  font-size: 24rpx;
+  color: #888888;
+  margin: 16rpx 8rpx 8rpx;
+}
+
+.tag-group {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* 标签基础样式 */
+.filter-tag {
+  margin: 8rpx 8rpx 8rpx 0;
+  font-size: 24rpx;
+  position: relative;
+  transition: transform 0.2s ease;
+  border: 1px solid #e7e7e7;
+  background-color: #ffffff;
+  color: #333333;
+  flex-shrink: 0;
+  max-width: calc(100% - 16rpx);
+  box-sizing: border-box;
+}
+
+/* 标签选中状态的样式 - 白字有色背景 */
+.filter-tag.active {
+  background-color: #0052d9 !important;
+  color: #ffffff !important;
+  border-color: #0052d9 !important;
+  transform: scale(1.05);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 多选标签的选中状态 - 淡蓝色背景 */
+.filter-tag.selected {
+  background-color: rgba(0, 82, 217, 0.1) !important;
+  border-color: #0052d9 !important;
+}
+
+/* 多选标签包装器 */
+.filter-tag-wrapper {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+}
+
+/* 标签选中指示器 */
+.tag-selected-indicator {
+  position: absolute;
+  right: -6rpx;
+  top: -6rpx;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background-color: #0052d9;
+  border: 2rpx solid #ffffff;
+}
+
+/* 不同主题标签的选中状态 */
+.t-tag--filled.t-tag--primary {
+  background-color: #0052d9 !important;
+  color: #ffffff !important;
+  border-color: #0052d9 !important;
+}
+
+.t-tag--filled.t-tag--success {
+  background-color: #00a870 !important;
+  color: #ffffff !important;
+  border-color: #00a870 !important;
+}
+
+.t-tag--filled.t-tag--warning {
+  background-color: #ed7b2f !important;
+  color: #ffffff !important;
+  border-color: #ed7b2f !important;
+}
+
+.t-tag--filled.t-tag--danger {
+  background-color: #e34d59 !important;
+  color: #ffffff !important;
+  border-color: #e34d59 !important;
+}
+
+/* 多选标签的选中指示器 - 优化渲染性能 */
+.t-tag--filled::after {
+  content: '✓';
+  position: absolute;
+  right: -6rpx;
+  top: -6rpx;
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  background-color: inherit;
+  border: 2rpx solid #ffffff;
+  color: #ffffff;
+  font-size: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  /* 使用硬件加速 */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+/* 旧的筛选操作按钮样式已移动到新的筛选面板样式中 */
+
+/* 寝室列表容器 */
+.dormitory-list-container {
+  flex: 1;
+  padding: 0;
+  box-sizing: border-box;
+  /* 优化滚动性能 */
+  -webkit-overflow-scrolling: touch;
+  will-change: transform;
+  /* 启用硬件加速 */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  /* 减少重绘和重排 */
+  backface-visibility: hidden;
+  perspective: 1000;
+}
+
+/* 寝室列表项 */
+.t-cell {
+  --td-cell-padding: 20rpx 24rpx;
+  margin-bottom: 12rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+  border: 1rpx solid #f0f0f0;
+  transition: all 0.3s ease;
+  /* 减少重绘 */
+  backface-visibility: hidden;
+}
+
+.t-cell:active {
+  transform: scale(0.98);
+  box-shadow: 0 1rpx 6rpx rgba(0, 0, 0, 0.12);
+}
+
+/* 优化列表项渲染 */
+.dormitory-item {
+  /* 使用硬件加速，提高滚动性能 */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+  /* 添加过渡效果，使滚动更流畅 */
+  transition: transform 0.1s ease;
+  /* 减少重绘和重排 */
+  backface-visibility: hidden;
+  perspective: 1000;
+}
+
+/* 移除奇偶行背景色差异，使用统一的卡片样式 */
+.even-item,
+.odd-item {
+  background-color: transparent;
+}
+
+.dormitory-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.dormitory-number {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: 0.5rpx;
+}
+
+/* 脉冲圆点基础样式 */
+.pulse-dot {
+  display: inline-block;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  margin-left: 12rpx;
+  position: relative;
+  animation: pulse 2s infinite;
+}
+
+/* 违规红色脉冲圆点 */
+.violation-dot {
+  background-color: #e34d59;
+  box-shadow: 0 0 8rpx rgba(227, 77, 89, 0.4);
+}
+
+/* 警告黄色脉冲圆点 */
+.warning-dot {
+  background-color: #ed7b2f;
+  box-shadow: 0 0 8rpx rgba(237, 123, 47, 0.4);
+}
+
+/* 脉冲动画 */
+@keyframes pulse {
+  0% { 
+    transform: scale(1); 
+    opacity: 1; 
+  }
+  50% { 
+    transform: scale(1.3); 
+    opacity: 0.7; 
+  }
+  100% { 
+    transform: scale(1); 
+    opacity: 1; 
+  }
+}
+
+.dormitory-location {
+  font-size: 26rpx;
+  color: #888888;
+  margin-left: 16rpx;
+}
+
+.dormitory-info {
+  margin-top: 8rpx;
+}
+
+.dormitory-students, .dormitory-inspection {
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  margin-bottom: 10rpx;
+  flex-wrap: nowrap;
+}
+
+.label {
+  color: #666666;
+  margin-right: 8rpx;
+  font-weight: 500;
+}
+
+.value {
+  color: #1a1a1a;
+  flex: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.capacity, .score {
+  color: #666666;
+  margin-left: 8rpx;
+}
+
+.dormitory-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  align-items: center;
+}
+
+.dormitory-tag {
+  margin: 0;
+  border-radius: 12rpx;
+  font-size: 22rpx;
+  padding: 4rpx 12rpx;
+}
+
+.dormitory-status-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 8rpx;
+}
+
+.dormitory-status {
+  border-radius: 16rpx;
+  font-weight: 600;
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+  min-height: 200rpx;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  margin: 16rpx 24rpx 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.loading-container .t-loading {
+  margin: 0;
+}
+
+.loading-container .t-loading__text {
+  color: #666666;
+  font-size: 28rpx;
+  margin-top: 16rpx;
+}
+
+/* 下拉刷新 - 优化性能 */
+.t-pull-down-refresh {
+  --td-pull-down-refresh-color: #0052d9;
+  /* 使用硬件加速 */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+}
+
+
+/* 滑动操作按钮 */
+.t-swipe-cell__right {
+  display: flex;
+}
+
+.t-swipe-cell__right .t-swipe-cell-action {
+  width: 120rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 600;
+  font-size: 26rpx;
+}
+
+/* 新增样式 - 卡片悬停效果 */
+.dormitory-item:hover .t-cell {
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.12);
+}
+
+/* 新增样式 - 列表项间距优化 */
+.dormitory-items {
+  padding-bottom: 20rpx;
+}
+
+/* 新增样式 - 空状态优化 */
+.t-empty {
+  padding: 80rpx 0;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  margin: 16rpx 24rpx 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 新增样式 - 筛选面板优化 */
+.filter-panel {
+  background-color: #ffffff;
+  height: 85vh;
+  max-height: 85vh;
+  border-top-left-radius: 24rpx;
+  border-top-right-radius: 24rpx;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 筛选面板头部 */
+.filter-panel-header {
+  padding: 24rpx 32rpx 16rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+  background-color: #ffffff;
+  flex-shrink: 0;
+}
+
+.filter-panel-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
+  text-align: center;
+}
+
+/* 可滚动的筛选内容 */
+.filter-content {
+  flex: 1;
+  padding: 0 32rpx;
+  width: 100%;
+  box-sizing: border-box;
+  height: 0; /* 关键：设置高度为0，让flex: 1生效 */
+  min-height: 0; /* 防止内容撑开容器 */
+  position: relative; /* 确保定位正确 */
+}
+
+/* 筛选内容区域样式优化 */
+.filter-content .filter-section {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  flex-shrink: 0; /* 防止被压缩 */
+}
+
+.filter-content .filter-section:last-child {
+  border-bottom: none;
+  padding-bottom: 32rpx;
+}
+
+/* 确保筛选选项容器有足够的高度 */
+.filter-content .filter-options {
+  min-height: 80rpx; /* 确保有最小高度 */
+}
+
+/* 筛选内容底部间距 */
+.filter-spacer {
+  height: 100rpx; /* 添加底部间距，确保有足够内容触发滚动 */
+  flex-shrink: 0;
+}
+
+/* 确保筛选选项容器不超出边界 */
+.filter-content .filter-section .filter-options {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* 确保TDesign标签组件不超出边界 */
+.filter-content .t-tag {
+  max-width: calc(100% - 16rpx);
+  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 确保长文本标签能够正确显示 */
+.filter-content .t-tag .t-tag__text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 筛选操作按钮区域 - 固定在底部 */
+.filter-actions {
+  padding: 24rpx 32rpx;
+  border-top: 2rpx solid #f0f0f0;
+  background-color: #ffffff;
+  display: flex;
+  gap: 16rpx;
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+
+.filter-actions .reset-btn {
+  flex: 1;
+}
+
+.filter-actions .apply-btn {
+  flex: 1;
+}
+
+/* 班级分类标签样式 - 旧版（已废弃） */
+.class-tabs {
+  margin-bottom: 16rpx;
+  width: 100%;
+  overflow: hidden;
+}
+
+.class-tabs .t-tabs {
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 4rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.class-tabs .t-tab-panel {
+  font-size: 24rpx;
+  flex-shrink: 0;
+}
+
+/* 左右布局的班级选择器 */
+.class-tree-container {
+  display: flex;
+  width: 100%;
+  height: 400rpx;
+  border: 1rpx solid #e7e7e7;
+  border-radius: 8rpx;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* 左侧专业列表 */
+.major-list {
+  width: 200rpx;
+  flex-shrink: 0;
+  background: #f8f9fa;
+  border-right: 1rpx solid #e7e7e7;
+  overflow-y: auto;
+}
+
+.major-item {
+  padding: 24rpx 20rpx;
+  font-size: 28rpx;
+  color: #333333;
+  text-align: center;
+  border-bottom: 1rpx solid #e7e7e7;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.major-item:last-child {
+  border-bottom: none;
+}
+
+.major-item.active {
+  background: #ffffff;
+  color: #0052d9;
+  font-weight: 600;
+}
+
+.major-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6rpx;
+  height: 32rpx;
+  background: #0052d9;
+  border-radius: 0 4rpx 4rpx 0;
+}
+
+/* 右侧班级列表 */
+.class-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16rpx;
+  background: #ffffff;
+}
+
+.class-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.class-tag {
+  margin: 0;
+  font-size: 26rpx;
+  padding: 12rpx 20rpx;
+  border: 1rpx solid #e7e7e7;
+  background-color: #ffffff;
+  color: #333333;
+  border-radius: 8rpx;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.class-tag.selected {
+  background-color: #0052d9 !important;
+  color: #ffffff !important;
+  border-color: #0052d9 !important;
+  transform: scale(1.02);
+  box-shadow: 0 2rpx 8rpx rgba(0, 82, 217, 0.3);
+}
+
+/* 标签选中后的样式优化 */
+.class-tag.t-tag--filled {
+  background-color: #0052d9 !important;
+  color: #ffffff !important;
+  border-color: #0052d9 !important;
+}
+
+/* 已选择标签预览区域 */
+.selected-preview {
+  margin-bottom: 16rpx;
+  padding: 16rpx;
+  background: #f0f5ff;
+  border-radius: 8rpx;
+  border: 1rpx solid #d6e4ff;
+}
+
+.preview-label {
+  font-size: 24rpx;
+  color: #666666;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+
+.preview-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.preview-tag {
+  margin: 0;
+  font-size: 24rpx;
+}
+
+/* 使用原生view替代t-tag的班级标签项 */
+.class-tag-item {
+  display: inline-block;
+  margin: 0 8rpx 8rpx 0;
+  padding: 12rpx 20rpx;
+  font-size: 26rpx;
+  border: 1rpx solid #e7e7e7;
+  background-color: #ffffff;
+  color: #333333;
+  border-radius: 8rpx;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.class-tag-item.selected {
+  background-color: #0052d9 !important;
+  color: #ffffff !important;
+  border-color: #0052d9 !important;
+  transform: scale(1.02);
+  box-shadow: 0 2rpx 8rpx rgba(0, 82, 217, 0.3);
+  font-weight: 500;
+}
+
+.class-tag-item.all-selected {
+  background-color: #0052d9 !important;
+  color: #ffffff !important;
+  border-color: #0052d9 !important;
+  font-weight: 500;
+}
+
+.class-tag-item:active {
+  opacity: 0.8;
+}
+
+/* 标签类型选项项 */
+.tag-type-item {
+  display: inline-block;
+  margin: 0 8rpx 8rpx 0;
+  padding: 12rpx 20rpx;
+  font-size: 26rpx;
+  border: 1rpx solid #e7e7e7;
+  background-color: #ffffff;
+  color: #333333;
+  border-radius: 8rpx;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.tag-type-item.selected {
+  background-color: #0052d9 !important;
+  color: #ffffff !important;
+  border-color: #0052d9 !important;
+  transform: scale(1.02);
+  box-shadow: 0 2rpx 8rpx rgba(0, 82, 217, 0.3);
+  font-weight: 500;
+}
+
+.tag-type-item.all-selected {
+  background-color: #0052d9 !important;
+  color: #ffffff !important;
+  border-color: #0052d9 !important;
+  font-weight: 500;
+}
+
+.tag-type-item:active {
+  opacity: 0.8;
+}
+
+/* 寝室列表样式 - 三行布局 */
+.dormitory-items {
+  background: #ffffff;
+  margin: 16rpx 24rpx 24rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+/* 自定义寝室内容布局 */
+.dormitory-content {
+  width: 100%;
+  padding: 8rpx 0;
+}
+
+/* 第一行：icon + 寝室号 + 标签 */
+.dormitory-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+  position: relative;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.dormitory-icon {
+  color: #0052d9;
+  margin-right: 12rpx;
+}
+
+.dormitory-number {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+  line-height: 1.2;
+}
+
+/* 红点提示样式已移至脉冲圆点样式 */
+
+/* 第二行：学生和班级信息 */
+.dormitory-info {
+  margin-bottom: 8rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4rpx;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  font-size: 26rpx;
+  color: #999999;
+  margin-right: 8rpx;
+  flex-shrink: 0;
+}
+
+.info-value {
+  font-size: 28rpx;
+  color: #666666;
+  line-height: 1.3;
+  flex: 1;
+}
+
+/* 第三行：状态标签 */
+.dormitory-status-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.status-tag {
+  margin-right: 8rpx;
+  font-weight: 500;
+}
+
+.violation-tag {
+  margin-right: 4rpx;
+}
+
+/* 加载更多按钮 */
+.load-more {
+  padding: 32rpx 24rpx;
+  text-align: center;
+  background: transparent;
+  margin: 0;
+  border-top: 2rpx solid #f0f0f0;
+}

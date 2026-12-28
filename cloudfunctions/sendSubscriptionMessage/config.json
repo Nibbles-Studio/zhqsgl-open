@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "openapi": [
+      "subscribeMessage.send",
+      "wxaapi.newtmpl.getCategory",
+      "wxaapi.newtmpl.getPubTemplateKeyWordsById",
+      "wxaapi.newtmpl.getPubTemplateTitleList",
+      "wxaapi.newtmpl.getTemplateList"
+    ]
+  },
+  "triggers": [],
+  "env": ""
+}

@@ -1,0 +1,341 @@
+<!-- 寝室列表页面 -->
+<view class="dormitory-container {{userRole === 'admin' && viewAll ? 'admin-view' : ''}}">
+  <!-- 顶部导航栏 -->
+  <t-navbar
+    title="{{userRole === 'admin' && viewAll ? '所有寝室' : '寝室列表'}}"
+    left-arrow="{{!(userRole === 'admin' && viewAll)}}"
+    bind:left-click="goBack"
+    background="#0052d9"
+    color="#ffffff"
+  />
+
+  <view class="school-banner" wx:if="{{schoolLabel || buildingStatus}}">
+    <text class="school-banner-name" wx:if="{{schoolLabel}}">{{schoolLabel}}</text>
+    <text class="school-banner-status" wx:if="{{buildingStatus}}">{{buildingStatus}}</text>
+  </view>
+
+  <!-- 搜索和筛选区域 -->
+  <view class="search-section">
+    <t-search
+      placeholder="搜索寝室号"
+      value="{{searchKeyword}}"
+      bind:change="onSearchChange"
+      bind:submit="onSearch"
+    />
+    <t-button
+      theme="default"
+      size="medium"
+      icon="filter"
+      bind:tap="toggleFilterPanel"
+      class="filter-btn"
+    >
+      筛选
+    </t-button>
+  </view>
+
+  <!-- 寝室分类标签 -->
+  <t-tabs
+    value="{{activeTab}}"
+    bind:change="onTabChange"
+    sticky
+  >
+    <t-tab-panel label="全部寝室" value="all" />
+    <t-tab-panel label="警告" value="warning" />
+    <t-tab-panel label="违规" value="violation" />
+    <t-tab-panel label="正常" value="normal" />
+  </t-tabs>
+  
+  <!-- 筛选面板 -->
+  <t-popup
+    visible="{{showFilterPanel}}"
+    placement="bottom"
+    bind:visible-change="onFilterPanelChange"
+    overlay-props="{{ {style: 'background-color: rgba(0, 0, 0, 0.6)'} }}"
+  >
+    <view class="filter-panel">
+      <!-- 筛选面板头部 -->
+      <view class="filter-panel-header">
+        <view class="filter-panel-title">筛选条件</view>
+      </view>
+      
+      <!-- 可滚动的筛选内容 -->
+      <scroll-view 
+        class="filter-content" 
+        scroll-y="{{true}}" 
+        enhanced="{{true}}"
+        show-scrollbar="{{false}}"
+        bounces="{{true}}"
+        enable-flex="{{true}}"
+        enable-passive="{{true}}"
+      >
+        <view class="filter-section">
+          <view class="section-title">楼栋</view>
+          <view class="filter-options">
+            <t-tag 
+              class="filter-tag {{tempFilterOptions.building === 'all' ? 'active' : ''}}" 
+              data-type="building" 
+              data-value="all" 
+              bind:tap="selectBuildingFilter"
+              variant="{{tempFilterOptions.building === 'all' ? 'filled' : 'outline'}}"
+            >全部</t-tag>
+            <t-tag 
+              wx:for="{{buildings}}" 
+              wx:key="index" 
+              class="filter-tag {{tempFilterOptions.building === buildingMapping[item] ? 'active' : ''}}" 
+              data-value="{{item}}" 
+              bind:tap="selectBuildingFilter"
+              variant="{{tempFilterOptions.building === buildingMapping[item] ? 'filled' : 'outline'}}"
+            >{{item}}</t-tag>
+          </view>
+        </view>
+        
+        <view class="filter-section">
+          <view class="section-title">楼层</view>
+          <view class="filter-options">
+            <t-tag 
+              class="filter-tag {{tempFilterOptions.floor === 'all' ? 'active' : ''}}" 
+              data-value="all" 
+              bind:tap="selectFloorFilter"
+              variant="{{tempFilterOptions.floor === 'all' ? 'filled' : 'outline'}}"
+            >全部</t-tag>
+            <t-tag 
+              wx:for="{{floors}}" 
+              wx:key="index" 
+              class="filter-tag {{tempFilterOptions.floor === item ? 'active' : ''}}" 
+              data-value="{{item}}" 
+              bind:tap="selectFloorFilter"
+              variant="{{tempFilterOptions.floor === item ? 'filled' : 'outline'}}"
+            >{{item}}</t-tag>
+          </view>
+        </view>
+        
+        <view class="filter-section">
+          <view class="section-title">班级</view>
+          <view class="filter-options">
+            <t-tag 
+              class="filter-tag {{tempFilterOptions.class === 'all' ? 'active' : ''}}" 
+              data-value="all" 
+              bind:tap="selectClassFilter"
+              variant="{{tempFilterOptions.class === 'all' ? 'filled' : 'outline'}}"
+            >全部</t-tag>
+            <t-tag 
+              wx:for="{{classes}}" 
+              wx:key="index" 
+              class="filter-tag {{tempFilterOptions.class === item ? 'active' : ''}}" 
+              data-value="{{item}}" 
+              bind:tap="selectClassFilter"
+              variant="{{tempFilterOptions.class === item ? 'filled' : 'outline'}}"
+            >{{item}}</t-tag>
+          </view>
+        </view>
+        
+        <view class="filter-section">
+          <view class="section-title">标签类型</view>
+          <view class="filter-options">
+            <t-tag 
+              class="filter-tag {{tempFilterOptions.tagType === 'all' ? 'active' : ''}}" 
+              data-value="all" 
+              bind:tap="selectTagTypeFilter"
+              variant="{{tempFilterOptions.tagType === 'all' ? 'filled' : 'outline'}}"
+            >全部</t-tag>
+            <t-tag 
+              class="filter-tag {{tempFilterOptions.tagType === 'party' ? 'active' : ''}}" 
+              data-value="party" 
+              bind:tap="selectTagTypeFilter"
+              variant="{{tempFilterOptions.tagType === 'party' ? 'filled' : 'outline'}}"
+            >党员寝室</t-tag>
+            <t-tag 
+              class="filter-tag {{tempFilterOptions.tagType === 'cadre' ? 'active' : ''}}" 
+              data-value="cadre" 
+              bind:tap="selectTagTypeFilter"
+              variant="{{tempFilterOptions.tagType === 'cadre' ? 'filled' : 'outline'}}"
+            >学生干部寝室</t-tag>
+            <t-tag 
+              class="filter-tag {{tempFilterOptions.tagType === 'smoking' ? 'active' : ''}}" 
+              data-value="smoking" 
+              bind:tap="selectTagTypeFilter"
+              variant="{{tempFilterOptions.tagType === 'smoking' ? 'filled' : 'outline'}}"
+            >存在吸烟行为</t-tag>
+            <t-tag 
+              class="filter-tag {{tempFilterOptions.tagType === 'safety' ? 'active' : ''}}" 
+              data-value="safety" 
+              bind:tap="selectTagTypeFilter"
+              variant="{{tempFilterOptions.tagType === 'safety' ? 'filled' : 'outline'}}"
+            >存在安全隐患</t-tag>
+            <t-tag 
+              class="filter-tag {{tempFilterOptions.tagType === 'fire' ? 'active' : ''}}" 
+              data-value="fire" 
+              bind:tap="selectTagTypeFilter"
+              variant="{{tempFilterOptions.tagType === 'fire' ? 'filled' : 'outline'}}"
+            >存在消防隐患</t-tag>
+          </view>
+        </view>
+        
+        <!-- 添加额外的间距，确保有足够内容触发滚动 -->
+        <view class="filter-spacer"></view>
+      </scroll-view>
+      
+      <!-- 固定在底部的操作按钮 -->
+      <view class="filter-actions">
+        <t-button theme="light" size="medium" bind:tap="resetFilters" class="reset-btn">重置</t-button>
+        <t-button theme="primary" size="medium" bind:tap="applyFilters" class="apply-btn">应用</t-button>
+      </view>
+    </view>
+  </t-popup>
+  
+  
+  <!-- 寝室列表 -->
+  <view class="dormitory-list-container">
+    <!-- 优化下拉刷新组件配置 -->
+    <t-pull-down-refresh
+      value="{{refreshing}}"
+      bind:refresh="onPullDownRefresh"
+      loading-props="{{pullDownRefreshProps.loadingProps}}"
+      loading-texts="{{pullDownRefreshProps.loadingTexts}}"
+      max-bar-height="80"
+      background="#f5f5f5"
+    >
+      <view wx:if="{{loading}}" class="loading-container">
+        <t-loading theme="dots" size="large" text="加载中..." />
+      </view>
+      
+      <t-empty
+        wx:elif="{{dormitories.length === 0}}"
+        icon="info-circle-filled"
+        description="暂无寝室数据"
+      />
+      
+      <!-- 优化列表渲染 -->
+      <view wx:else class="dormitory-items">
+        <t-cell-group>
+          <!-- 自定义三行布局的寝室列表 -->
+          <t-cell
+            wx:for="{{dormitories}}"
+            wx:key="dormitoryNumber"
+            arrow
+            data-dormitory="{{item}}"
+            bind:tap="viewDormitoryDetail"
+            class="dormitory-item"
+          >
+            <!-- 自定义内容 -->
+            <view slot="title" class="dormitory-content">
+              <!-- 第一行：icon + 寝室号（加粗） + 标签 -->
+              <view class="dormitory-header">
+                <t-icon name="home" size="32rpx" class="dormitory-icon" />
+                <text class="dormitory-number">{{item.dormitoryNumber || item.number}}</text>
+                <!-- 寝室标签 -->
+                <view class="dormitory-tags" wx:if="{{item.dormitoryTags && item.dormitoryTags.length > 0}}">
+                  <t-tag
+                    wx:for="{{item.dormitoryTags}}"
+                    wx:for-item="tag"
+                    wx:key="name"
+                    size="small"
+                    theme="{{tag.name === '党员寝室' ? 'success' : tag.name === '学生干部寝室' ? 'primary' : tag.name === '存在吸烟行为' ? 'danger' : tag.name === '存在用电隐患' ? 'warning' : tag.name === '存在消防隐患' ? 'danger' : 'default'}}"
+                    variant="light"
+                    class="dormitory-tag"
+                  >
+                    {{tag.name}}
+                  </t-tag>
+                </view>
+                <!-- 脉冲圆点提示 -->
+                <view wx:if="{{item.hasUnresolvedIssues}}" class="pulse-dot violation-dot"></view>
+                <view wx:elif="{{item.hasWarningIssues}}" class="pulse-dot warning-dot"></view>
+              </view>
+              
+              <!-- 第二行：学生和班级信息 -->
+              <view class="dormitory-info">
+                <view class="info-row">
+                  <text class="info-label">学生：</text>
+                  <text class="info-value">{{item.studentNames || '暂无学生'}}</text>
+                </view>
+                <view class="info-row">
+                  <text class="info-label">班级：</text>
+                  <text class="info-value">{{item.classNames || '暂无班级信息'}}</text>
+                </view>
+                <view class="info-row" wx:if="{{item.buildingLabel}}">
+                  <text class="info-label">楼栋：</text>
+                  <text class="info-value">{{item.buildingLabel}}</text>
+                </view>
+              </view>
+              
+              <!-- 第三行：最新状态标签（单一状态，按优先级显示） -->
+              <view class="dormitory-status-tags">
+                <!-- 优先级1：已整改（审核通过） -->
+                <t-tag 
+                  wx:if="{{item.rectificationStatus === 'approved'}}"
+                  size="small"
+                  theme="success"
+                  variant="light"
+                  class="status-tag"
+                >
+                  已整改
+                </t-tag>
+                
+                <!-- 优先级2：待审核（已提交整改） -->
+                <t-tag 
+                  wx:elif="{{item.rectificationStatus === 'completed'}}"
+                  size="small"
+                  theme="primary"
+                  variant="light"
+                  class="status-tag"
+                >
+                  待审核
+                </t-tag>
+                
+                <!-- 优先级3：待整改（有未解决的问题） -->
+                <t-tag 
+                  wx:elif="{{item.hasUnresolvedIssues || item.hasWarningIssues}}"
+                  size="small"
+                  theme="{{item.hasUnresolvedIssues ? 'danger' : 'warning'}}"
+                  variant="light"
+                  class="status-tag"
+                >
+                  待整改
+                </t-tag>
+                
+                <!-- 优先级4：正常（无问题） -->
+                <t-tag 
+                  wx:else
+                  size="small"
+                  theme="success"
+                  variant="light"
+                  class="status-tag"
+                >
+                  正常
+                </t-tag>
+                
+                <!-- 问题标签（如果有具体问题） -->
+                <t-tag
+                  wx:for="{{item.violationTags}}"
+                  wx:for-item="vtag"
+                  wx:key="index"
+                  size="small"
+                  theme="{{vtag.severity === 'danger' ? 'danger' : 'warning'}}"
+                  variant="light"
+                  class="violation-tag"
+                >
+                  {{vtag.name}}
+                </t-tag>
+              </view>
+            </view>
+          </t-cell>
+        </t-cell-group>
+        
+        <!-- 加载更多按钮 - 移到内容区域内 -->
+        <view class="load-more" wx:if="{{dormitories.length > 0 && hasMore}}">
+          <t-button
+            theme="default"
+            size="large"
+            loading="{{loadingMore}}"
+            bind:tap="loadMoreDormitories"
+          >
+            {{loadingMore ? '加载中...' : '加载更多'}}
+          </t-button>
+        </view>
+      </view>
+    </t-pull-down-refresh>
+  </view>
+
+  <!-- 底部导航栏 - 仅在管理员查看所有寝室时显示 -->
+  <admin-tabbar wx:if="{{userRole === 'admin' && viewAll}}" current="dormitories" />
+</view>

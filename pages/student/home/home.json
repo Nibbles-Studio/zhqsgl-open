@@ -1,0 +1,11 @@
+{
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "student-tabbar": "../tabbar/tabbar",
+    "t-navbar": "tdesign-miniprogram/navbar/navbar",
+    "t-notice-bar": "tdesign-miniprogram/notice-bar/notice-bar",
+    "t-icon": "tdesign-miniprogram/icon/icon"
+  },
+  "backgroundTextStyle": "dark"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "revokeInspectionTask",
+  "version": "1.0.0",
+  "description": "撤回查寝任务云函数",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,358 @@
+<!-- 寝室检查页面 -->
+<view class="inspection-container">
+  <!-- 顶部导航栏 - 黑色常规字体 -->
+  <t-navbar
+    title="寝室检查"
+    left-arrow
+    bind:left-click="goBack"
+    background="#ffffff"
+    color="#333333"
+  />
+
+  <!-- 统计信息 -->
+  <view class="stats-section">
+    <view class="stats-grid">
+      <view class="stat-item">
+        <view class="stat-number">{{statistics.totalInspections}}</view>
+        <view class="stat-label">总检查数</view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-number">{{statistics.rectificationCount}}</view>
+        <view class="stat-label">待整改寝室</view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-number">{{statistics.completedToday}}</view>
+        <view class="stat-label">今日检查</view>
+      </view>
+      <!-- 评分制移除：不显示平均分 -->
+    </view>
+  </view>
+
+  <!-- 操作栏 -->
+  <view class="action-bar">
+    <t-button theme="primary" size="small" bind:tap="startInspection">
+      <view class="button-content">
+        <t-icon name="scan" size="32rpx" />
+        <text>开始检查</text>
+      </view>
+    </t-button>
+    <t-button theme="default" size="small" bind:tap="batchOperation">
+      <view class="button-content">
+        <t-icon name="setting" size="32rpx" />
+        <text>批量操作</text>
+      </view>
+    </t-button>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-section">
+    <t-search 
+      value="{{searchKeyword}}" 
+      placeholder="搜索寝室号或学生姓名"
+      bind:change="onSearchChange"
+      bind:submit="onSearch"
+      bind:clear="onSearchClear"
+    />
+  </view>
+
+  <!-- 标签页 -->
+  <view class="tabs">
+    <view class="tab-item {{currentTab === 'all' ? 'active' : ''}}" bind:tap="switchTab" data-tab="all">
+      全部
+    </view>
+    <view class="tab-item {{currentTab === 'completed' ? 'active' : ''}}" bind:tap="switchTab" data-tab="completed">
+      已完成 ({{completedCount}})
+    </view>
+    <view class="tab-item {{currentTab === 'rectification' ? 'active' : ''}}" bind:tap="switchTab" data-tab="rectification">
+      待整改 ({{pendingRectificationCount + completedRectificationCount}})
+    </view>
+  </view>
+
+  <!-- 全部列表 -->
+  <view class="inspections-list" wx:if="{{currentTab === 'all'}}">
+    <t-cell-group wx:if="{{completedInspections.length > 0}}">
+
+      <!-- 检查记录列表（已包含整改状态） -->
+      <t-cell
+        wx:for="{{completedInspections}}"
+        wx:key="id"
+        title="{{item.dormitoryNumber}}"
+        description="检查时间: {{item.inspectionTime}}"
+        arrow
+        hover
+        bind:tap="viewInspectionDetail"
+        data-inspection="{{item}}"
+      >
+        <view slot="left-icon" class="inspection-icon {{item.rectificationStatus === 'approved' ? 'completed' : (item.hasUnresolvedIssues ? 'rectification' : 'completed')}}">
+          <t-icon name="{{item.rectificationStatus === 'approved' ? 'check-circle' : (item.hasUnresolvedIssues ? 'error-circle' : 'check-circle')}}" size="48rpx" />
+        </view>
+        <view slot="note" class="inspection-info">
+          <!-- 优先级1: 整改已审核通过 -->
+          <t-tag 
+            wx:if="{{item.rectificationStatus === 'approved'}}"
+            theme="success"
+            size="small"
+          >
+            已整改
+          </t-tag>
+          <!-- 优先级2: 整改已提交待审核 -->
+          <t-tag 
+            wx:elif="{{item.rectificationStatus === 'completed'}}"
+            theme="primary"
+            size="small"
+          >
+            待审核
+          </t-tag>
+          <!-- 优先级3: 有问题但未整改或整改被拒绝 -->
+          <t-tag 
+            wx:elif="{{item.hasUnresolvedIssues || item.rectificationStatus === 'pending' || item.rectificationStatus === 'rejected'}}"
+            theme="warning"
+            size="small"
+          >
+            待整改
+          </t-tag>
+          <!-- 优先级4: 没有问题 -->
+          <t-tag wx:else theme="success" size="small">已检查</t-tag>
+        </view>
+      </t-cell>
+    </t-cell-group>
+    
+    <!-- 加载更多 -->
+    <view class="load-more-section" wx:if="{{hasMore}}">
+      <view class="load-more" bind:tap="loadMoreData">
+        <t-loading wx:if="{{loadingMore}}" theme="dots" size="small" />
+        <text wx:else>加载更多</text>
+      </view>
+    </view>
+    
+    <!-- 没有更多数据 -->
+    <view class="no-more" wx:if="{{!hasMore && completedInspections.length > 0}}">
+      <text>已显示全部数据</text>
+    </view>
+    
+    <!-- 空状态 -->
+    <t-empty wx:if="{{completedInspections.length === 0}}" 
+      icon="search" 
+      description="暂无检查记录"
+    />
+
+  </view>
+
+  <!-- 已完成列表 -->
+  <view class="inspections-list" wx:if="{{currentTab === 'completed'}}">
+    <t-cell-group wx:if="{{completedInspections.length > 0}}">
+      <!-- 已完成的检查记录（无问题的 + 已整改的） -->
+      <t-cell
+        wx:for="{{completedInspections}}"
+        wx:key="id"
+        wx:if="{{!item.hasUnresolvedIssues || item.rectificationStatus === 'approved'}}"
+        title="{{item.dormitoryNumber}}"
+        description="检查时间: {{item.inspectionTime}}"
+        arrow
+        hover
+        bind:tap="viewInspectionDetail"
+        data-inspection="{{item}}"
+      >
+        <view slot="left-icon" class="inspection-icon completed">
+          <t-icon name="check-circle" size="48rpx" />
+        </view>
+        <view slot="note" class="inspection-info">
+          <t-tag 
+            wx:if="{{item.rectificationStatus === 'approved'}}"
+            theme="success" 
+            size="small"
+          >
+            已整改
+          </t-tag>
+          <t-tag wx:else theme="success" size="small">已检查</t-tag>
+        </view>
+      </t-cell>
+    </t-cell-group>
+    
+    <!-- 加载更多 -->
+    <view class="load-more-section" wx:if="{{hasMore}}">
+      <view class="load-more" bind:tap="loadMoreData">
+        <t-loading wx:if="{{loadingMore}}" theme="dots" size="small" />
+        <text wx:else>加载更多</text>
+      </view>
+    </view>
+    
+    <!-- 没有更多数据 -->
+    <view class="no-more" wx:if="{{!hasMore && completedInspections.length > 0}}">
+      <text>已显示全部数据</text>
+    </view>
+    
+    <!-- 空状态 -->
+    <t-empty wx:if="{{completedInspections.length === 0}}" 
+      icon="check-circle" 
+      description="暂无已完成记录"
+    />
+
+  </view>
+
+  <!-- 待整改列表 -->
+  <view class="inspections-list" wx:if="{{currentTab === 'rectification'}}">
+    <t-cell-group wx:if="{{completedInspections.length > 0}}">
+      <!-- 有问题的检查记录（待整改/待审核） -->
+      <t-cell
+        wx:for="{{completedInspections}}"
+        wx:key="id"
+        wx:if="{{item.hasUnresolvedIssues || item.rectificationStatus === 'completed' || item.rectificationStatus === 'rejected'}}"
+        title="{{item.dormitoryNumber}}"
+        description="检查时间: {{item.inspectionTime}}"
+        arrow
+        hover
+        bind:tap="viewInspectionDetail"
+        data-inspection="{{item}}"
+      >
+        <view slot="left-icon" class="inspection-icon {{item.rectificationStatus === 'completed' ? 'pending-review' : 'rectification'}}">
+          <t-icon name="{{item.rectificationStatus === 'completed' ? 'time' : 'error-circle'}}" size="48rpx" />
+        </view>
+        <view slot="note" class="inspection-info">
+          <!-- 已提交待审核 -->
+          <t-tag 
+            wx:if="{{item.rectificationStatus === 'completed'}}"
+            theme="primary"
+            size="small"
+          >
+            待审核
+          </t-tag>
+          <!-- 待整改或被拒绝 -->
+          <t-tag 
+            wx:else
+            theme="warning"
+            size="small"
+          >
+            待整改
+          </t-tag>
+        </view>
+      </t-cell>
+    </t-cell-group>
+    
+    <!-- 加载更多 -->
+    <view class="load-more-section" wx:if="{{hasMore}}">
+      <view class="load-more" bind:tap="loadMoreData">
+        <t-loading wx:if="{{loadingMore}}" theme="dots" size="small" />
+        <text wx:else>加载更多</text>
+      </view>
+    </view>
+    
+    <!-- 没有更多数据 -->
+    <view class="no-more" wx:if="{{!hasMore && completedInspections.length > 0}}">
+      <text>已显示全部数据</text>
+    </view>
+    
+    <!-- 空状态 -->
+    <t-empty wx:if="{{completedInspections.length === 0}}" 
+      icon="check-circle" 
+      description="暂无待整改记录"
+    />
+
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <t-loading theme="dots" size="large" text="加载中..." />
+  </view>
+
+  <!-- 检查表单弹窗 -->
+  <t-popup visible="{{showInspectionDialog}}" placement="bottom" bind:visible-change="cancelInspection">
+    <view class="inspection-dialog">
+      <view class="dialog-header">
+        <view class="dialog-title">寝室检查 - {{inspectionForm.dormitoryNumber}}</view>
+        <t-icon name="close" size="48rpx" bind:tap="cancelInspection" />
+      </view>
+      
+      <scroll-view class="dialog-content" scroll-y>
+        <!-- 学生信息 -->
+        <view class="section">
+          <view class="section-title">学生信息</view>
+          <view class="student-list">
+            <view class="student-item" wx:for="{{inspectionForm.studentNames}}" wx:key="index">
+              <t-icon name="user" size="32rpx" />
+              <text>{{item}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 已移除检查项目展示 -->
+
+        <!-- 总分显示 -->
+        <view class="section">
+          <view class="total-score">
+            <text class="score-label">总分：</text>
+            <text class="score-value">{{inspectionForm.totalScore}}</text>
+            <text class="score-unit">/ 100分</text>
+          </view>
+        </view>
+
+        <!-- 发现问题 -->
+        <view class="section">
+          <view class="section-title">发现问题</view>
+          <view class="issue-types">
+            <view 
+              class="issue-type {{item.selected ? 'selected' : ''}}"
+              wx:for="{{issueTypes}}" 
+              wx:key="id"
+              data-issue="{{item}}"
+              bind:tap="addIssue"
+            >
+              {{item.name}}
+            </view>
+          </view>
+          
+          <!-- 已选问题 -->
+          <view class="selected-issues" wx:if="{{inspectionForm.issues.length > 0}}">
+            <view class="selected-issue" wx:for="{{inspectionForm.issues}}" wx:key="id">
+              <t-tag theme="danger" size="small">{{item.name}}</t-tag>
+              <t-icon 
+                name="close" 
+                size="32rpx" 
+                data-issue-id="{{item.id}}"
+                bind:tap="removeIssue"
+              />
+            </view>
+          </view>
+        </view>
+
+        <!-- 拍照记录 -->
+        <view class="section">
+          <view class="section-title">拍照记录</view>
+          <view class="photo-grid">
+            <view class="photo-item" wx:for="{{inspectionForm.photos}}" wx:key="index">
+              <image 
+                src="{{item.tempFilePath}}" 
+                mode="aspectFill"
+                data-index="{{index}}"
+                bind:tap="previewPhoto"
+              />
+              <view class="photo-delete" data-index="{{index}}" bind:tap="deletePhoto">
+                <t-icon name="close" size="24rpx" />
+              </view>
+            </view>
+            <view class="photo-add" bind:tap="takePhoto" wx:if="{{inspectionForm.photos.length < 9}}">
+              <t-icon name="add" size="48rpx" />
+              <text>添加照片</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 总体备注 -->
+        <view class="section">
+          <view class="section-title">总体备注</view>
+          <t-textarea 
+            value="{{inspectionForm.overallNotes}}" 
+            placeholder="请输入总体备注和建议"
+            maxlength="500"
+            bind:change="onOverallNotesChange"
+          />
+        </view>
+      </scroll-view>
+
+      <view class="dialog-footer">
+        <t-button theme="default" bind:tap="cancelInspection">取消</t-button>
+        <t-button theme="primary" bind:tap="saveInspection">保存检查结果</t-button>
+      </view>
+    </view>
+  </t-popup>
+</view>

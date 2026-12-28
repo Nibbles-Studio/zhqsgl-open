@@ -1,0 +1,469 @@
+/* 学生管理页面样式 */
+.students-container {
+  padding-bottom: 120rpx;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 页面头部 */
+.header {
+  background: linear-gradient(135deg, #1976d2, #42a5f5);
+  padding: 40rpx 32rpx;
+  color: white;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+/* 统计信息 */
+.stats-section {
+  padding: 32rpx;
+  background: white;
+}
+
+.stats-grid {
+  display: flex;
+  gap: 16rpx;
+}
+
+.stat-item {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 16rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+}
+
+.stat-number {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #1976d2;
+  margin-bottom: 8rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 操作栏 */
+.action-bar {
+  display: flex;
+  gap: 16rpx;
+  padding: 16rpx 32rpx;
+  background: white;
+}
+
+.button-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+/* 搜索栏 */
+.search-section {
+  padding: 16rpx 32rpx;
+  background: white;
+}
+
+/* 筛选标签 */
+.filter-section {
+  background: white;
+}
+
+/* 学生列表 */
+.students-list {
+  background: #ffffff;
+  margin-top: 16rpx;
+}
+
+
+/* 用户图标样式 */
+.user-icon-wrapper {
+  width: 80rpx;
+  height: 80rpx;
+  background: linear-gradient(135deg, #0052d9 0%, #2c8ef8 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 82, 217, 0.2);
+}
+
+/* 单元格标签样式 - 参考管理员端 */
+.cell-note {
+  display: flex;
+  gap: 8rpx;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+
+/* 导入学生弹窗 */
+.import-dialog {
+  width: 640rpx;
+  max-height: 80vh;
+  background: white;
+  border-radius: 16rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 加载更多按钮样式 */
+.load-more-section {
+  padding: 32rpx 24rpx;
+  text-align: center;
+  background: transparent;
+  margin: 0;
+  border-top: 2rpx solid #f0f0f0;
+}
+
+.load-more-btn {
+  width: 100%;
+  max-width: 400rpx;
+}
+
+.import-steps {
+  margin-bottom: 32rpx;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 32rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.step-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.step-number {
+  width: 48rpx;
+  height: 48rpx;
+  background: #1976d2;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.step-desc {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.file-preview {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  border: 1rpx solid #e0e0e0;
+}
+
+.file-preview .file-icon {
+  margin-right: 12rpx;
+}
+
+.file-preview .file-info {
+  flex: 1;
+}
+
+.file-preview .file-name {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 4rpx;
+}
+
+.file-preview .file-size {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.import-tips {
+  background: #fff8e1;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  border-left: 4rpx solid #ff9800;
+}
+
+.tips-title {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 12rpx;
+}
+
+.tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.tips-list text {
+  font-size: 26rpx;
+  color: #bf360c;
+}
+
+/* 添加学生弹窗 */
+.add-dialog {
+  width: 650rpx;
+  max-height: 80vh;
+  background: white;
+  border-radius: 16rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-header {
+  padding: 32rpx;
+  border-bottom: 1rpx solid #eee;
+  text-align: center;
+}
+
+.dialog-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.dialog-content {
+  padding: 32rpx;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* 增强iOS滚动体验 */
+  max-height: 60vh; /* 确保内容区域有最大高度限制 */
+  width: 100%;
+  box-sizing: border-box; /* 确保内边距不会增加元素的总宽度 */
+}
+
+.form-item {
+  margin-bottom: 32rpx;
+  width: 100%;
+  box-sizing: border-box; /* 确保内边距不会增加元素的总宽度 */
+}
+
+.form-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+
+.form-note {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx;
+  background: #fff3cd;
+  border-radius: 8rpx;
+  margin-top: 16rpx;
+}
+
+.form-note text {
+  font-size: 24rpx;
+  color: #856404;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 16rpx;
+  padding: 32rpx;
+  border-top: 1rpx solid #eee;
+  background: white;
+}
+
+.dialog-actions .t-button {
+  flex: 1;
+}
+
+/* 学生详情弹窗 */
+.detail-dialog {
+  width: 100%;
+  max-height: 80vh;
+  background: white;
+  border-radius: 16rpx 16rpx 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx;
+  background: #f8f9fa;
+  border-bottom: 1rpx solid #eee;
+}
+
+.student-info {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.student-basic {
+  display: flex;
+  flex-direction: column;
+}
+
+.student-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 4rpx;
+  color: #333;
+}
+
+.student-id {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.detail-content {
+  padding: 32rpx;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* 增强iOS滚动体验 */
+  max-height: 60vh; /* 确保内容区域有最大高度限制 */
+  width: 100%;
+  box-sizing: border-box; /* 确保内边距不会增加元素的总宽度 */
+}
+
+.detail-section {
+  margin-bottom: 32rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 16rpx;
+  padding-bottom: 8rpx;
+  border-bottom: 2rpx solid #e0e0e0;
+}
+
+.identity-tags {
+  display: flex;
+  gap: 12rpx;
+  padding: 16rpx 0;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 16rpx;
+  padding: 32rpx;
+  border-top: 1rpx solid #eee;
+  background: white;
+}
+
+.detail-actions .t-button {
+  flex: 1;
+}
+
+/* 编辑学生弹窗 */
+.edit-dialog {
+  width: 650rpx;
+  max-height: 80vh;
+  background: white;
+  border-radius: 16rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.edit-dialog .dialog-header {
+  padding: 32rpx;
+  border-bottom: 1rpx solid #eee;
+  text-align: center;
+}
+
+.edit-dialog .dialog-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .stats-grid {
+    flex-wrap: wrap;
+  }
+  
+  .stat-item {
+    width: calc(50% - 8rpx);
+  }
+  
+  .action-bar {
+    flex-wrap: wrap;
+  }
+  
+  .action-bar t-button {
+    flex: 1;
+    min-width: calc(50% - 8rpx);
+  }
+  
+  .add-dialog,
+  .edit-dialog,
+  .import-dialog {
+    width: 90vw;
+    max-width: 650rpx;
+  }
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+  min-height: 200rpx;
+}
+
+.loading-container .t-loading {
+  margin: 0;
+}
+
+.loading-container .t-loading__text {
+  color: #666666;
+  font-size: 28rpx;
+  margin-top: 16rpx;
+}

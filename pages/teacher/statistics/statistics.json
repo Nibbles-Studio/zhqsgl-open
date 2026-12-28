@@ -1,0 +1,17 @@
+{
+  "navigationBarTitleText": "数据统计",
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "disableScroll": false,
+  "disableSwipeBack": false,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "t-navbar": "tdesign-miniprogram/navbar/navbar",
+    "t-tabs": "tdesign-miniprogram/tabs/tabs",
+    "t-tab-panel": "tdesign-miniprogram/tab-panel/tab-panel",
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-button": "tdesign-miniprogram/button/button",
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "tabbar": "../tabbar/tabbar"
+  }
+}
