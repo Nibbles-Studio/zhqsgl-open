@@ -14,7 +14,7 @@ Issue、拉取请求、提交说明和日志摘录里不要出现：
 - 真实学校名称、学院编制、楼栋清单和订阅消息模板 ID
 - 可直接复用的请求包、响应包和利用步骤
 
-公开缺陷使用仓库 Issues：<https://github.com/NibblesProject/zhqsgl-open/issues>。仓库若还没有公开，或 Issues 没有打开，就先不要改投到别的网站。
+公开缺陷使用仓库 Issues：<https://github.com/Nibbles-Studio/zhqsgl-open/issues>。
 
 可以公开写的内容是虚构数据下的缺陷、文档和功能问题。描述时使用 [docs/local-development.md](docs/local-development.md) 里的演示身份，并说明自己执行的命令和退出码。
 

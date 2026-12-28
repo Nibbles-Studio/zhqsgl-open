@@ -2,7 +2,7 @@
 
 本地演示不需要云账号，步骤见 [local-development.md](local-development.md)。本文说明如何按需准备微信云，以及已有数据库再次初始化时会保留什么。
 
-微信开发者工具、真机和真实微信云尚未验收。本文命令里，演练、`--demo` 和 `prepare-cloud --check` 可以在没有云凭据时执行。`--apply` 会写入指定环境；这份公开快照没有执行过它。
+演练、`--demo` 和 `prepare-cloud --check` 可以在没有云凭据时执行。`--apply` 会写入指定环境。
 
 ## 架构
 

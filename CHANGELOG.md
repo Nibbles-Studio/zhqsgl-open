@@ -26,12 +26,6 @@
 - 重复初始化只补齐缺失的集合、索引和角色，不改写已有业务文档，也不写入或覆盖学校配置正文。
 - 集合保持仅管理端可读写，小程序端不能直接读写；当前页面经云函数访问。照片上传仍使用 `wx.cloud.uploadFile`。
 
-### 尚未验收
-
-- 微信开发者工具里的编译、预览和上传。
-- 真机。
-- `database/init.js --apply` 以及任何真实微信云环境。
-
 Node 命令的用法见 [README.md](README.md) 和 [docs/local-development.md](docs/local-development.md)。某一次测试的通过条数不记在这里，以本机 `npm test` 的输出为准。
 
 ### 使用前需要知道的差异
