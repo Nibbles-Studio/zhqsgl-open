@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="智慧寝室管理" width="100%">
+  <img src="docs/assets/banner.jpg" alt="智慧寝室管理" width="100%">
 </p>
 
 <p align="center">
